@@ -1,0 +1,65 @@
+# Descarga histórico real y valida las estrategias (consume créditos: ≈2 por mes de historia).
+# Sólo con autorización expresa: escribir AUTORIZO.
+name: Validar estrategias con datos reales
+on:
+  workflow_dispatch:
+    inputs:
+      autorizacion:
+        description: "Escribí AUTORIZO para consumir créditos de Twelve Data"
+        required: true
+      meses:
+        description: "Meses de historia (≈2 créditos por mes)"
+        required: true
+        default: "12"
+permissions:
+  contents: write
+concurrency:
+  group: gold-intelligence
+  cancel-in-progress: false
+jobs:
+  validar:
+    if: ${{ inputs.autorizacion == 'AUTORIZO' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
+      PANEL_KEY: ${{ secrets.PANEL_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias del servidor (versión fijada)
+        run: pip install --no-cache-dir -r requirements-servidor.txt
+      - name: Recuperar estado cifrado
+        run: |
+          mkdir -p data pub
+          if git fetch -q --depth=1 origin estado 2>/dev/null; then
+            git show origin/estado:gold.db.enc > pub/gold.db.enc
+            python -m goldintel abrir pub/gold.db.enc data/gold.db
+          fi
+      - name: Descargar histórico y validar (resultado sólo en el estado cifrado)
+        run: |
+          python -m goldintel download --months "${{ inputs.meses }}" --out data/historico.csv > /dev/null
+          python -m goldintel backtest --csv data/historico.csv > /dev/null
+          echo "Validación terminada; el detalle está en el panel cifrado."
+      - name: Publicar estado cifrado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m goldintel sellar data/gold.db pub/gold.db.enc
+          cp pub/gold.db.enc /tmp/db.enc
+          git fetch -q --depth=1 origin estado && git show origin/estado:snapshot.enc > /tmp/snap.enc || true
+          cd pub && rm -rf .git && cp /tmp/db.enc gold.db.enc && { test -f /tmp/snap.enc && cp /tmp/snap.enc snapshot.enc || true; }
+          git init -q -b estado
+          git config user.name "gold-intelligence-bot"
+          git config user.email "gold-intelligence-bot@users.noreply.github.com"
+          git add gold.db.enc
+          if [ -f snapshot.enc ]; then git add snapshot.enc; fi
+          git commit -q -m "validación $(date -u +%FT%TZ)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" estado
+      - name: Avisar resultado
+        if: always()
+        run: python -m goldintel avisar "🧪 Validación con datos reales terminada (${{ job.status }}). Resultado en el panel, pestaña Estrategias." || true

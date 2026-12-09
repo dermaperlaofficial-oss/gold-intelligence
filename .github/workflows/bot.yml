@@ -1,0 +1,63 @@
+# GOLD INTELLIGENCE — paper trading cada 5 minutos (domingo a viernes, UTC).
+# Sólo simulación: no existe código para operar con dinero real ni para conectar brokers.
+name: GOLD INTELLIGENCE
+on:
+  # EJECUCIÓN AUTOMÁTICA DESACTIVADA. El bot sólo corre si lo lanzás a mano (Actions → Run workflow).
+  # Para activarla cada 5 minutos, quitá el "#" de las dos líneas siguientes (sólo con autorización expresa):
+  # schedule:
+  #   - cron: "3,8,13,18,23,28,33,38,43,48,53,58 * * * 0-5"   # evita el minuto 0 (horas de alta carga)
+  workflow_dispatch: {}
+permissions:
+  contents: write          # sólo para guardar el estado cifrado en la rama "estado"
+concurrency:
+  group: gold-intelligence
+  cancel-in-progress: false
+jobs:
+  ciclo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      PANEL_KEY: ${{ secrets.PANEL_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias del servidor (versión fijada)
+        run: pip install --no-cache-dir -r requirements-servidor.txt
+      - name: Verificar configuración
+        run: |
+          test -n "$TWELVEDATA_API_KEY" || { echo "Falta el secreto TWELVEDATA_API_KEY"; exit 1; }
+          test ${#PANEL_KEY} -ge 16 || { echo "Falta PANEL_KEY (mínimo 16 caracteres)"; exit 1; }
+      - name: Recuperar estado cifrado
+        run: |
+          mkdir -p data pub
+          if git fetch -q --depth=1 origin estado 2>/dev/null; then
+            git show origin/estado:gold.db.enc > pub/gold.db.enc
+            python -m goldintel abrir pub/gold.db.enc data/gold.db
+          else
+            echo "Primer ciclo: se crea un estado nuevo"
+          fi
+      - name: Ciclo de análisis y paper trading
+        run: python -m goldintel ciclo --snapshot pub/snapshot.json
+      - name: Publicar estado cifrado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m goldintel sellar data/gold.db pub/gold.db.enc
+          python -m goldintel sellar pub/snapshot.json pub/snapshot.enc
+          rm -f pub/snapshot.json
+          cd pub
+          git init -q -b estado
+          git config user.name "gold-intelligence-bot"
+          git config user.email "gold-intelligence-bot@users.noreply.github.com"
+          git add gold.db.enc snapshot.enc
+          git commit -q -m "estado $(date -u +%FT%TZ)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" estado
+      - name: Avisar si el ciclo falló
+        if: failure()
+        run: python -m goldintel avisar-falla "Ejecución ${{ github.run_id }}" || true

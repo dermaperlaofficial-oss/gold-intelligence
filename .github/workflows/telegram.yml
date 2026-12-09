@@ -1,0 +1,18 @@
+# Uso único: te responde por Telegram tu TELEGRAM_CHAT_ID. Antes, mandale /start a tu bot.
+name: Configurar Telegram
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  chat-id:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m goldintel telegram-id
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

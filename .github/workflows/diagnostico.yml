@@ -1,0 +1,24 @@
+# Diagnóstico de solo lectura de Twelve Data (≈11 créditos). Exige escribir AUTORIZO al ejecutarlo.
+# Aviso: los registros de Actions de un repositorio público son visibles; el informe no incluye la clave.
+name: Diagnóstico Twelve Data
+on:
+  workflow_dispatch:
+    inputs:
+      autorizacion:
+        description: "Escribí AUTORIZO para consumir ≈11 créditos"
+        required: true
+permissions:
+  contents: read
+jobs:
+  diagnostico:
+    if: ${{ inputs.autorizacion == 'AUTORIZO' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: echo AUTORIZO | python tools/diagnostico_twelvedata.py --ejecutar --autorizo-consumo-de-creditos
+        env:
+          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}

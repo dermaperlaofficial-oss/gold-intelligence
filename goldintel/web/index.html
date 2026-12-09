@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d0f12">
+<title>Gold Intelligence</title>
+<meta name="claude:search" content="Panel oscuro de simulación de trading de oro XAU/USD con precio, gráfico de velas, análisis técnico, estrategias validadas, operaciones simuladas, decisiones explicadas y protecciones de riesgo. Funciona como un tablero de control de paper trading adaptado a iPad y celular. Sin dinero real.">
+<style>
+:root{
+  --bg:#0d0f12; --panel:#15181d; --panel2:#1b1f26; --line:#272c35; --text:#e9e6df; --muted:#8e939c;
+  --gold:#d6a83f; --gold2:#f1cf7a; --up:#3fb68b; --down:#e0605a; --warn:#e2a33b; --info:#5b9ee0;
+  --r:14px; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+a{color:var(--gold2)}
+header{position:sticky;top:0;z-index:20;background:rgba(13,15,18,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 10px) 16px 0}
+.brand{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.logo{font-weight:800;letter-spacing:.14em;font-size:13px;color:var(--gold)}
+.logo span{color:var(--text);opacity:.85}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.sim{color:var(--gold2);border-color:#5a4a22;background:#231d0f}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:10px -16px 0;padding:0 12px}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;background:none;border:0;color:var(--muted);font:600 14px/1 inherit;padding:11px 12px 12px;border-bottom:2px solid transparent;cursor:pointer;min-height:44px}
+nav button.on{color:var(--text);border-color:var(--gold)}
+main{max-width:1280px;margin:0 auto;padding:14px 14px calc(40px + env(safe-area-inset-bottom))}
+.notes{background:#231d0f;border:1px solid #5a4a22;color:#f0dca8;border-radius:var(--r);padding:10px 14px;margin-bottom:12px;font-size:13px}
+.notes p{margin:3px 0}
+.hero{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.card h2{margin:0 0 10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.price{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.price .v{font:700 38px/1.1 var(--mono);letter-spacing:-.02em}
+.chg{font:700 15px var(--mono)}
+.up{color:var(--up)} .down{color:var(--down)}
+.sub{color:var(--muted);font-size:13px}
+.ba{display:flex;gap:14px;margin-top:6px;font:13px var(--mono);color:var(--muted)}
+.state{display:flex;align-items:flex-start;gap:12px}
+.pill{font-weight:800;font-size:13px;letter-spacing:.06em;padding:7px 12px;border-radius:999px;white-space:nowrap}
+.s-OPERANDO{background:#123227;color:#6fe0b3} .s-OBSERVANDO{background:#33270f;color:#f3c46b}
+.s-PAUSA{background:#102538;color:#8cc2f2} .s-DETENIDO{background:#3a1515;color:#ff9a94}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.kpi .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.kpi .n{font:700 20px/1.3 var(--mono);margin-top:2px}
+.kpi .d{font-size:12px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr;gap:12px}
+section{display:none} section.on{display:block}
+.chartwrap{position:relative;height:340px;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+.seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{background:none;border:0;color:var(--muted);font:600 13px inherit;padding:8px 12px;border-radius:8px;cursor:pointer;min-height:36px}
+.seg button.on{background:var(--gold);color:#1a1405}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.tip{font:12px var(--mono);color:var(--muted);min-height:18px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{color:var(--muted);font-weight:600;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.num{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.prot{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.prot:last-child{border:0}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:0 0 auto}
+.dot.ok{background:var(--up);box-shadow:0 0 0 3px #123227} .dot.no{background:var(--down);box-shadow:0 0 0 3px #3a1515}
+.prot b{font-weight:600}
+.dec{padding:10px 0;border-bottom:1px solid var(--line)}
+.dec .h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.dec .m{margin-top:4px;font-size:14px}
+.k{font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 7px;border-radius:6px;background:var(--panel2);color:var(--muted)}
+.k-ENTRADA,.k-ORDEN{background:#123227;color:#6fe0b3}.k-SALIDA{background:#102538;color:#8cc2f2}
+.k-RECHAZO{background:#33270f;color:#f3c46b}.k-BLOQUEO{background:#3a1515;color:#ff9a94}
+.k-SEÑAL{background:#2a2312;color:var(--gold2)}.k-ESTRATEGIA{background:#2a1d3a;color:#c9a6f5}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.chip{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 12px;font:600 12px inherit;cursor:pointer;min-height:34px}
+.chip.on{color:#1a1405;background:var(--gold);border-color:var(--gold)}
+.strat{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--panel2)}
+.strat .t{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.strat .t b{font-size:15px}
+.pass{font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.pass.y{background:#123227;color:#6fe0b3}.pass.n{background:#3a1515;color:#ff9a94}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.mini div{background:var(--panel);border-radius:8px;padding:8px}
+.mini .l{font-size:10px;color:var(--muted);text-transform:uppercase}
+.mini .n{font:700 14px var(--mono)}
+ul.reasons{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:13px}
+.news{padding:10px 0;border-bottom:1px solid var(--line)}
+.news .meta{font-size:12px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
+.tag{font-size:10px;background:var(--panel2);border-radius:5px;padding:1px 6px;color:var(--muted)}
+.tag.hi{background:#3a1515;color:#ff9a94}
+.empty{color:var(--muted);font-size:14px;padding:14px 0}
+.btn{background:#3a1515;color:#ffb3ae;border:1px solid #6b2723;border-radius:10px;padding:12px 16px;font:700 14px inherit;cursor:pointer;width:100%;min-height:46px;margin-top:10px}
+.btn:disabled{opacity:.5}
+.lv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line);font:13px var(--mono)}
+.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:20px}
+.prov{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.pk{font-weight:800;font-size:12px;letter-spacing:.05em;padding:5px 10px;border-radius:8px;white-space:nowrap}
+.pk-real{background:#123227;color:#6fe0b3}.pk-external{background:#33270f;color:#f3c46b}.pk-synthetic{background:#3a1515;color:#ff9a94}
+.syn-stripe{background:repeating-linear-gradient(135deg,#3a1515 0 14px,#2a1010 14px 28px);color:#ffd2cf;font-weight:700;text-align:center;padding:8px;border-radius:10px;margin-bottom:12px;font-size:13px}
+.src{font:11px var(--mono);color:var(--muted);word-break:break-all}
+.estm{display:inline-block;font-size:10px;font-weight:800;padding:2px 6px;border-radius:5px;background:#33270f;color:#f3c46b;margin-left:6px}
+.brk{display:inline-block;font-size:10px;font-weight:800;padding:2px 6px;border-radius:5px;background:#123227;color:#6fe0b3;margin-left:6px}
+@media (min-width:720px){
+  .hero{grid-template-columns:1.3fr 1fr}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .grid2{grid-template-columns:1fr 1fr}
+  .chartwrap{height:440px}
+  .mini{grid-template-columns:repeat(6,1fr)}
+}
+@media (min-width:1100px){ .kpis{grid-template-columns:repeat(8,1fr)} }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">GOLD <span>INTELLIGENCE</span> · XAU/USD</div>
+    <div class="badges"><span class="badge sim">SIMULACIÓN · SIN DINERO REAL</span><span class="badge" id="mode">—</span></div>
+  </div>
+  <nav id="nav">
+    <button data-s="resumen" class="on">Resumen</button>
+    <button data-s="grafico">Gráfico</button>
+    <button data-s="analisis">Análisis</button>
+    <button data-s="noticias">Noticias</button>
+    <button data-s="operaciones">Operaciones</button>
+    <button data-s="decisiones">Decisiones</button>
+    <button data-s="estrategias">Estrategias</button>
+    <button data-s="protecciones">Protecciones</button>
+  </nav>
+</header>
+<main>
+  <div id="synStripe" class="syn-stripe" style="display:none">DATOS SINTÉTICOS · NO SON PRECIOS REALES · FECHAS EN 2099</div>
+  <div id="err" class="notes" style="display:none"></div>
+  <div id="stale" class="notes" style="display:none"></div>
+  <form id="keyForm" class="card" style="display:none;margin-bottom:12px">
+    <h2>Clave del panel</h2>
+    <p class="sub">Los datos del bot se publican cifrados. Ingresá tu PANEL_KEY (queda guardada sólo en este dispositivo).</p>
+    <input id="keyInput" type="password" autocomplete="current-password" style="width:100%;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text)">
+    <button class="btn" style="background:var(--gold);color:#1a1405;border-color:var(--gold)" type="submit">Abrir panel</button>
+  </form>
+  <div id="notes" class="notes" style="display:none"></div>
+
+  <section id="s-resumen" class="on">
+    <div class="hero">
+      <div class="card">
+        <h2>Precio del oro</h2>
+        <div class="price"><div class="v" id="px">—</div><div class="chg" id="chg"></div></div>
+        <div class="ba" id="ba"></div>
+        <div class="sub" id="pxts"></div>
+      </div>
+      <div class="card">
+        <h2>Estado del sistema</h2>
+        <div class="state"><span class="pill" id="state">—</span><div id="stateReason" class="sub"></div></div>
+        <div class="sub" style="margin-top:10px" id="activeStrat"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:12px"><h2>Origen de los datos</h2><div id="prov"></div></div>
+    <div class="sub" style="margin:0 0 6px 2px" id="acctTitle"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="card" style="margin-bottom:12px"><h2>Cuenta fraccional (teórica, no ejecutable en un broker)</h2><div id="fracBox"></div></div>
+    <div class="grid2">
+      <div class="card"><h2>Capital (neto de costos)</h2><div class="chartwrap" style="height:200px"><canvas id="eq"></canvas></div><div class="sub" id="eqnote"></div></div>
+      <div class="card"><h2>Últimas señales y decisiones</h2><div id="lastSignals"></div></div>
+    </div>
+  </section>
+
+  <section id="s-grafico">
+    <div class="card">
+      <div class="row"><div class="seg" id="tfs"></div><div class="tip" id="tip">Toca el gráfico para ver cada vela</div></div>
+      <div class="chartwrap"><canvas id="chart"></canvas></div>
+      <div class="sub" style="margin-top:8px">Línea dorada: EMA20 · gris: EMA50 · verde/rojo punteado: soportes/resistencias · ▲▼ entradas · ● salidas</div>
+    </div>
+  </section>
+
+  <section id="s-analisis">
+    <div class="card" style="margin-bottom:12px"><h2>Análisis técnico multi-temporalidad</h2><div id="techSummary" class="sub" style="color:var(--text);margin-bottom:10px"></div><div class="tbl"><table id="techTbl"></table></div></div>
+    <div class="grid2">
+      <div class="card"><h2>Soportes y resistencias</h2><div id="levels"></div></div>
+      <div class="card"><h2>Análisis fundamental</h2><div id="macro"></div></div>
+    </div>
+  </section>
+
+  <section id="s-noticias">
+    <div class="grid2">
+      <div class="card"><h2>Calendario económico (USD)</h2><div id="calendar"></div></div>
+      <div class="card"><h2>Noticias relevantes</h2><div id="news"></div></div>
+    </div>
+  </section>
+
+  <section id="s-operaciones">
+    <div class="card">
+      <div class="row"><div class="seg" id="tradeSeg"><button data-v="main" class="on">Compatible broker</button><button data-v="frac">Fraccional</button><button data-v="shadow">Sombra</button></div></div>
+      <div class="sub" id="tradeNote" style="margin-bottom:8px"></div>
+      <div class="tbl"><table id="trades"></table></div>
+    </div>
+  </section>
+
+  <section id="s-decisiones">
+    <div class="card">
+      <div class="chips" id="decChips"></div>
+      <div id="decisions"></div>
+    </div>
+  </section>
+
+  <section id="s-estrategias">
+    <div class="card"><h2>Comparación de estrategias (validación fuera de muestra, neta de costos)</h2><div id="strats"></div></div>
+  </section>
+
+  <section id="s-protecciones">
+    <div class="grid2">
+      <div class="card"><h2>Protecciones de riesgo</h2><div id="prots"></div>
+        <button class="btn" id="killBtn" style="display:none">Detener nuevas entradas</button>
+        <div class="sub" id="killNote" style="margin-top:6px"></div>
+      </div>
+      <div class="card"><h2>Límites y costos aplicados <span id="costBadge"></span></h2><div id="limits"></div><h2 style="margin-top:16px">Motivos de rechazo más frecuentes</h2><div id="rejReasons"></div></div>
+    </div>
+  </section>
+  <div class="foot" id="foot"></div>
+</main>
+<script>
+window.__SNAPSHOT__ = /*__SNAPSHOT__*/null;
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nf = (x, d=2) => (x===null||x===undefined||isNaN(x)) ? "—" : Number(x).toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const sg = (x, d=2) => (x>0?"+":"") + nf(x,d);
+const cls = x => x>0 ? "up" : (x<0 ? "down" : "");
+const dt = ts => ts ? new Date(ts*1000).toLocaleString("es-AR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}) : "—";
+const dtf = ts => ts ? new Date(ts*1000).toLocaleString("es-AR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}) : "—";
+const token = new URLSearchParams(location.search).get("token") || "";
+const EMB = window.__SNAPSHOT__;
+const REMOTE = !EMB && /\.github\.io$/.test(location.hostname);
+const LS = { get(k){ try { return localStorage.getItem(k) || ""; } catch(e) { return ""; } },
+             set(k,v){ try { localStorage.setItem(k,v); } catch(e) {} }, del(k){ try { localStorage.removeItem(k); } catch(e) {} } };
+(function(){ const m = location.hash.match(/clave=([^&]+)/); if (m) { LS.set("gi_panel_key", decodeURIComponent(m[1])); history.replaceState(null, "", location.pathname); } })();
+function remoteUrl(){
+  const owner = location.hostname.split(".")[0], repo = location.pathname.split("/").filter(Boolean)[0] || "";
+  return `https://raw.githubusercontent.com/${owner}/${repo}/estado/snapshot.enc?t=${Math.floor(Date.now()/60000)}`;
+}
+async function unseal(buf, pass){
+  // Formato GI2: "GI2" | sal(16) | nonce(12) | AES-256-GCM(texto cifrado + etiqueta 16). AAD = primeros 31 bytes.
+  const u = new Uint8Array(buf), te = new TextEncoder(), S = crypto.subtle;
+  if (u.length < 31 + 16) throw new Error("archivo cifrado inválido o incompleto");
+  if (u[0]!==71 || u[1]!==73 || u[2]!==50) throw new Error("formato de cifrado no admitido");
+  const header = u.slice(0,31), salt = u.slice(3,19), nonce = u.slice(19,31), ct = u.slice(31);
+  const base = await S.importKey("raw", te.encode(pass), "PBKDF2", false, ["deriveKey"]);
+  const key = await S.deriveKey({name:"PBKDF2", salt, iterations:600000, hash:"SHA-256"}, base,
+                                {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  let pt;
+  try { pt = await S.decrypt({name:"AES-GCM", iv:nonce, additionalData:header, tagLength:128}, key, ct); }
+  catch(e) { throw new Error("clave incorrecta o archivo alterado"); }   // la etiqueta se verifica antes de entregar datos
+  try {
+    const stream = new Blob([pt]).stream().pipeThrough(new DecompressionStream("deflate"));
+    return JSON.parse(await new Response(stream).text());
+  } catch(e) { throw new Error("contenido corrupto"); }
+}
+window.__unseal = unseal;
+$("keyForm").onsubmit = e => { e.preventDefault(); LS.set("gi_panel_key", $("keyInput").value.trim()); $("keyInput").value=""; load(); };
+let S = null, tf = "H1", tradeView = "main", decFilter = "all";
+
+document.querySelectorAll("#nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x===b));
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === "s-"+b.dataset.s));
+  window.scrollTo({top:0}); requestAnimationFrame(drawAll);
+});
+document.querySelectorAll("#tradeSeg button").forEach(b => b.onclick = () => {
+  tradeView = b.dataset.v; document.querySelectorAll("#tradeSeg button").forEach(x=>x.classList.toggle("on",x===b)); renderTrades();
+});
+
+async function load(){
+  if (EMB) { S = EMB; render(); return; }
+  if (REMOTE) {
+    const k = LS.get("gi_panel_key");
+    if (!k) { $("keyForm").style.display="block"; return; }
+    try {
+      const r = await fetch(remoteUrl(), {cache:"no-store"});
+      if (!r.ok) throw new Error(r.status === 404 ? "el bot todavía no publicó datos" : "HTTP " + r.status);
+      S = await unseal(await r.arrayBuffer(), k);
+      $("keyForm").style.display="none"; $("err").style.display="none"; render();
+    } catch(e) {
+      if (/clave/.test(e.message)) { LS.del("gi_panel_key"); $("keyForm").style.display="block"; }
+      $("err").style.display="block"; $("err").textContent = "No se pudo cargar el análisis: " + e.message;
+    }
+    return;
+  }
+  try {
+    const r = await fetch("/api/snapshot" + (token ? "?token="+encodeURIComponent(token) : ""), {cache:"no-store"});
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || r.status);
+    S = j; $("err").style.display="none"; render();
+  } catch(e) { $("err").style.display="block"; $("err").textContent = "No se pudo cargar el análisis: " + e.message; }
+}
+
+function render(){
+  const s = S;
+  const modes = {demo:"DEMO · DATOS SINTÉTICOS", backtest:"BACKTEST HISTÓRICO", paper:"PAPER TRADING EN VIVO"};
+  $("mode").textContent = modes[s.mode] || s.mode;
+  const notes = (s.notes||[]);
+  $("notes").style.display = notes.length ? "block" : "none";
+  $("notes").innerHTML = notes.map(n=>"<p>"+esc(n)+"</p>").join("");
+  // precio
+  $("px").textContent = nf(s.price.last);
+  $("chg").innerHTML = s.price.change_pct==null ? "" : `<span class="${cls(s.price.change_pct)}">${sg(s.price.change_pct)}% día</span>`;
+  $("ba").innerHTML = `<span>Bid ${nf(s.price.bid_est)}</span><span>Ask ${nf(s.price.ask_est)}</span><span>Spread ${nf(s.price.spread_est)} (estimado)</span>`;
+  $("pxts").textContent = "Fuente: " + s.source + " · vela " + dtf(s.price.data_ts) + " · obtenido " + dtf(s.price.fetched_at)
+    + (s.price.data_age_min != null && s.mode === "paper" ? ` · datos con ${nf(s.price.data_age_min,0)} min de demora (plan gratuito)` : "");
+  const P = s.provenance || {};
+  $("synStripe").style.display = P.kind === "synthetic" ? "block" : "none";
+  $("prov").innerHTML = `<div class="prov"><span class="pk pk-${esc(P.kind)}">${esc(P.label)}</span><div class="sub">Velas desde ${dtf(P.first_ts)} hasta ${dtf(P.last_ts)} · última obtención ${dtf(P.last_fetched_at)} · ${P.source_count||0} respuesta(s) de origen</div></div>`
+    + (P.sources||[]).slice(-3).map(x=>`<div class="src">${esc(x)}</div>`).join("")
+    + ((P.fetch_log||[]).length ? `<details style="margin-top:8px"><summary class="sub">Registro de descargas (${P.fetch_log.length})</summary>${P.fetch_log.map(e=>`<div class="src">${dtf(e.ts)} · ${esc(e.endpoint)} · ${esc(e.status)} · ${esc(e.count??"")} velas · ${esc((e.sha256||"").slice(0,16))} ${esc(e.detail||"")}</div>`).join("")}</details>` : "")
+    + (s.credits ? `<div class="sub" style="margin-top:6px">Créditos Twelve Data hoy: ${s.credits.used}/${s.credits.budget} (máx. ${s.credits.per_minute}/min)</div>` : "");
+  // estado
+  const st = s.status.state, key = st==="EN PAUSA" ? "PAUSA" : st;
+  $("state").className = "pill s-"+key; $("state").textContent = st;
+  $("stateReason").textContent = s.status.reason;
+  const act = (s.strategies||[]).find(x=>x.key===s.active_strategy);
+  $("activeStrat").textContent = act ? "Estrategia activa: " + act.label : "Sin estrategia activa (ninguna tiene evidencia suficiente)";
+  // KPIs
+  const a = s.account, m = a.metrics || {};
+  const est = s.costs_model && s.costs_model.is_estimate;
+  $("acctTitle").innerHTML = `Cuenta compatible con broker (lote mínimo ${nf(a.min_units_oz, a.min_units_oz<1?3:2)} oz) · costos ${est?'<span class="estm">ESTIMADOS</span>':'<span class="brk">DEL BROKER</span>'}`;
+  const fa = s.account_fractional, fm = (fa||{}).metrics || {};
+  $("fracBox").innerHTML = fa ? `<div class="mini"><div><div class="l">Capital</div><div class="n">${nf(fa.equity)}</div></div><div><div class="l">Rentab.</div><div class="n ${cls(fa.net_pnl)}">${sg(fa.return_pct,2)}%</div></div><div><div class="l">DD máx</div><div class="n">${nf(fa.max_dd_pct,2)}%</div></div><div><div class="l">Ops.</div><div class="n">${fm.trades||0}</div></div><div><div class="l">Expect.</div><div class="n ${cls(fm.expectancy_r)}">${sg(fm.expectancy_r,2)}R</div></div><div><div class="l">Costos</div><div class="n">${nf(fm.costs?fm.costs.total:0)}</div></div></div><div class="sub">Mismas protecciones y costos; permite fracciones de 0,001 oz que ningún broker ofrece. Sirve para estudiar la estrategia, no para estimar resultados alcanzables.</div>` : "";
+  const k = [
+    ["Capital", "USD " + nf(a.equity), "inicial " + nf(a.initial,0)],
+    ["Rentab. neta", `<span class="${cls(a.net_pnl)}">${sg(a.return_pct,2)}%</span>`, "USD " + sg(a.net_pnl)],
+    ["Drawdown máx.", nf(a.max_dd_pct,2)+"%", "USD " + nf(a.max_dd_usd)],
+    ["Costos totales", "USD " + nf(m.costs ? m.costs.total : 0), est ? "ESTIMADOS (no del broker)" : "según broker"],
+    ["Operaciones", nf(m.trades,0), (a.rejections||0) + " oportunidades rechazadas"],
+    ["Tasa de aciertos", nf(m.win_rate,1)+"%", (m.wins||0)+" ganadoras / "+(m.losses||0)+" perdedoras"],
+    ["Expectativa", sg(m.expectancy_r,2)+" R", "USD " + sg(m.expectancy_usd) + " por operación"],
+    ["Factor benef.", m.profit_factor==null ? "∞" : nf(m.profit_factor,2), "B/R promedio " + nf(m.payoff,2)],
+  ];
+  $("kpis").innerHTML = k.map(x=>`<div class="kpi"><div class="l">${x[0]}</div><div class="n">${x[1]}</div><div class="d">${esc(x[2])}</div></div>`).join("");
+  $("eqnote").textContent = a.position ? `Posición abierta: ${a.position.side>0?"COMPRA":"VENTA"} ${a.position.units} oz a ${nf(a.position.entry_price)} · stop ${nf(a.position.stop)} · objetivo ${nf(a.position.target)}` : "Sin posición abierta";
+  $("lastSignals").innerHTML = decHTML((s.signals||[]).slice(0,6)) || `<div class="empty">Sin señales recientes.</div>`;
+  // gráfico
+  $("tfs").innerHTML = Object.keys(s.charts).map(t=>`<button data-t="${t}" class="${t===tf?"on":""}">${t}</button>`).join("");
+  $("tfs").querySelectorAll("button").forEach(b=>b.onclick=()=>{tf=b.dataset.t; $("tfs").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); drawChart();});
+  renderAnalysis(); renderNews(); renderTrades(); renderDecisions(); renderStrats(); renderProt();
+  $("foot").textContent = `v${s.version} · actualizado ${dtf(s.generated_at)} · Ninguna cifra es una promesa de ganancia.`;
+  const age = Math.round((Date.now()/1000 - s.generated_at)/60);
+  $("stale").style.display = (s.mode==="paper" && age > 20) ? "block" : "none";
+  $("stale").textContent = `Atención: el bot no publica datos desde hace ${age} min. Puede ser el mercado cerrado, una demora de GitHub o un error (revisá Telegram).`;
+  drawAll();
+}
+
+function renderAnalysis(){
+  const t = S.analysis;
+  $("techSummary").textContent = t.summary;
+  $("techTbl").innerHTML = `<tr><th>TF</th><th>Tendencia</th><th>Cierre</th><th>EMA20</th><th>EMA50</th><th>RSI</th><th>ATR</th><th>Volat.</th></tr>` +
+    t.timeframes.map(r=>`<tr><td><b>${r.tf}</b></td><td class="${r.trend_dir>0?"up":r.trend_dir<0?"down":""}">${esc(r.trend)}</td><td class="num">${nf(r.close)}</td><td class="num">${nf(r.ema20)}</td><td class="num">${nf(r.ema50)}</td><td class="num">${nf(r.rsi,1)}</td><td class="num">${nf(r.atr)}</td><td>${esc(r.volatility)}</td></tr>`).join("");
+  const L = t.levels || {};
+  let h = "";
+  (L.resistances||[]).slice().reverse().forEach(x=> h += `<div class="lv"><span class="down">Resistencia</span><span>${nf(x.price)} <span class="sub">(${x.touches} toques)</span></span></div>`);
+  h += `<div class="lv"><b>Precio</b><b>${nf(S.price.last)}</b></div>`;
+  (L.supports||[]).forEach(x=> h += `<div class="lv"><span class="up">Soporte</span><span>${nf(x.price)} <span class="sub">(${x.touches} toques)</span></span></div>`);
+  if (L.daily_pivots){ const p=L.daily_pivots; h += `<div class="sub" style="margin-top:10px">Pivotes diarios: R1 ${nf(p.R1)} · P ${nf(p.P)} · S1 ${nf(p.S1)} · máx. ant. ${nf(p.prev_high)} · mín. ant. ${nf(p.prev_low)}</div>`; }
+  $("levels").innerHTML = h;
+  const f = S.fundamentals;
+  if (!f) { $("macro").innerHTML = `<div class="empty">Sin datos fundamentales en este modo. En paper trading se usan FRED (dólar, tasas reales, tasas a 2 años, inflación implícita), titulares RSS y el calendario económico.</div>`; return; }
+  let mh = `<div style="margin-bottom:8px">${esc(f.bias_text)}</div>`;
+  (f.macro||[]).forEach(x=> mh += `<div class="lv"><span style="font-family:inherit">${esc(x.name)}</span><span class="${x.effect==="favorable"?"up":x.effect==="desfavorable"?"down":""}">${nf(x.value,2)} (${sg(x.change,2)})</span></div>`);
+  mh += `<div class="sub" style="margin-top:8px">Tono de titulares: ${sg(f.news_tone,2)} (heurística por palabras clave; orientativo).</div>`;
+  if ((f.errors||[]).length) mh += `<div class="sub down" style="margin-top:6px">${f.errors.map(esc).join("<br>")}</div>`;
+  $("macro").innerHTML = mh;
+}
+
+function renderNews(){
+  const f = S.fundamentals;
+  if (!f){ $("calendar").innerHTML = $("news").innerHTML = `<div class="empty">No disponible en este modo.</div>`; return; }
+  const now = Date.now()/1000;
+  const ev = (f.events||[]).filter(e=>e.ts > now - 86400).slice(0,25);
+  $("calendar").innerHTML = (f.blackout ? `<div class="notes">Ventana de noticias activa: ${esc(f.blackout_reason)} — no se abren operaciones de corto plazo.</div>` : "") +
+    (f.calendar_ok ? (ev.map(e=>`<div class="news"><div>${esc(e.title)}</div><div class="meta"><span>${dt(e.ts)}</span><span class="tag ${e.impact==="High"?"hi":""}">${e.impact==="High"?"alto impacto":"impacto medio"}</span>${e.forecast?`<span>prev. ${esc(e.forecast)}</span>`:""}${e.previous?`<span>ant. ${esc(e.previous)}</span>`:""}</div></div>`).join("") || `<div class="empty">Sin eventos relevantes.</div>`)
+      : `<div class="empty down">Calendario no disponible: las estrategias de corto plazo quedan bloqueadas.</div>`);
+  $("news").innerHTML = (f.news||[]).slice(0,40).map(n=>`<div class="news"><div>${n.link?`<a href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">${esc(n.title)}</a>`:esc(n.title)}</div><div class="meta"><span>${esc(n.source)}</span><span>${dt(n.ts)}</span>${n.impact==="alto"?`<span class="tag hi">alto impacto</span>`:""}${(n.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div></div>`).join("") || `<div class="empty">Sin noticias.</div>`;
+}
+
+function renderTrades(){
+  const main = tradeView==="main";
+  const rows = main ? (S.trades||[]) : tradeView==="frac" ? ((S.account_fractional||{}).trades||[]) : (S.shadow_trades||[]);
+  $("tradeNote").textContent = main ? "Cuenta compatible con broker: lote mínimo configurado y todas las protecciones."
+    : tradeView==="frac" ? "Cuenta fraccional TEÓRICA: mismas reglas, fracciones de onza no ejecutables en un broker."
+    : "Cuentas sombra: cada estrategia por separado (fraccional) para acumular evidencia. No afectan al capital.";
+  if (!rows.length){ $("trades").innerHTML = `<tr><td class="empty">Sin operaciones ${main?"en la cuenta principal":"sombra"}.${main?" Revisa la pestaña Decisiones para ver por qué se rechazaron las oportunidades.":""}</td></tr>`; return; }
+  $("trades").innerHTML = `<tr><th>Entrada</th><th>Estrat.</th><th>Lado</th><th>Oz</th><th>Precio</th><th>Salida</th><th>Motivo</th><th>Costos</th><th>Neto</th><th>R</th><th>Datos</th></tr>` +
+    rows.slice(0,200).map(t=>`<tr title="${esc(t.reason)}"><td>${dt(t.entry_ts)}</td><td>${esc(t.strategy)}</td><td class="${t.side>0?"up":"down"}">${t.side>0?"COMPRA":"VENTA"}</td><td class="num">${nf(t.units,t.units<1?3:2)}</td><td class="num">${nf(t.entry_price)}</td><td class="num">${nf(t.exit_price)}</td><td>${esc(t.exit_reason)}</td><td class="num">${nf(t.spread_cost+t.slippage_cost+t.commission-t.swap)}</td><td class="num ${cls(t.net_pnl)}">${sg(t.net_pnl)}</td><td class="num ${cls(t.r_multiple)}">${sg(t.r_multiple,2)}</td><td><span class="pk pk-${esc((t.data_source||"").split("|")[0])}" title="${esc(t.data_source)}">${esc((t.data_source||"?").split("|")[0])}</span>${t.cost_origin==="ESTIMADO"?'<span class="estm">costo est.</span>':""}</td></tr>`).join("");
+}
+
+function decHTML(list){
+  return list.map(d=>`<div class="dec"><div class="h"><span class="k k-${esc(d.kind)}">${esc(d.kind)}</span><span>${dtf(d.ts)}</span><span>${esc(d.strategy)}</span>${d.data && d.data.account ? `<span class="tag">cuenta ${esc(d.data.account)}</span>`:""}</div><div class="m">${esc(d.message)}</div>${d.data && d.data.signal_reason ? `<div class="sub">Señal: ${esc(d.data.signal_reason)}</div>`:""}</div>`).join("");
+}
+function renderDecisions(){
+  const f = [["all","Todas"],["SEÑAL","Señales"],["RECHAZO","Rechazos"],["trade","Entradas/salidas"],["BLOQUEO","Bloqueos"],["ESTRATEGIA","Estrategia"]];
+  $("decChips").innerHTML = f.map(x=>`<button class="chip ${decFilter===x[0]?"on":""}" data-f="${x[0]}">${x[1]}</button>`).join("");
+  $("decChips").querySelectorAll("button").forEach(b=>b.onclick=()=>{decFilter=b.dataset.f; renderDecisions();});
+  let ds = S.decisions || [];
+  if (decFilter==="trade") ds = ds.filter(d=>["ORDEN","ENTRADA","SALIDA"].includes(d.kind));
+  else if (decFilter!=="all") ds = ds.filter(d=>d.kind===decFilter);
+  $("decisions").innerHTML = decHTML(ds.slice(0,200)) || `<div class="empty">Sin registros.</div>`;
+}
+
+function renderStrats(){
+  const mm = (m) => m ? `<div class="mini"><div><div class="l">Ops.</div><div class="n">${m.trades}</div></div><div><div class="l">Aciertos</div><div class="n">${nf(m.win_rate,0)}%</div></div><div><div class="l">Expect.</div><div class="n ${cls(m.expectancy_r)}">${sg(m.expectancy_r,3)}R</div></div><div><div class="l">F. benef.</div><div class="n">${m.profit_factor==null?"∞":nf(m.profit_factor,2)}</div></div><div><div class="l">B/R prom.</div><div class="n">${nf(m.payoff,2)}</div></div><div><div class="l">DD máx</div><div class="n">${nf(m.max_dd_r,1)}R</div></div></div>` : "";
+  $("strats").innerHTML = (S.strategies||[]).map(r=>`<div class="strat"><div class="t"><div><b>${esc(r.label)}</b>${r.key===S.active_strategy?' <span class="pass y">ACTIVA</span>':""}<div class="sub">${esc(r.description)}</div></div><span class="pass ${r.passed?"y":"n"}">${r.passed?"VALIDADA":"NO PASA"}</span></div>
+    <div class="sub" style="margin-top:8px">Fuera de muestra (40% final):</div>${mm(r.out_of_sample)}
+    <div class="sub">Dentro de muestra: ${r.in_sample.trades} ops · ${sg(r.in_sample.expectancy_r,3)} R · walk-forward positivo ${nf(r.positive_folds*100,0)}% (${r.folds.map(f=>sg(f.expectancy_r,2)).join(" / ")})</div>
+    <ul class="reasons">${r.reasons.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("") || `<div class="empty">Sin validación todavía.</div>`;
+  const sm = S.shadow_metrics || {};
+  if (Object.keys(sm).length) $("strats").innerHTML += `<div class="sub" style="margin-top:8px">Cuentas sombra en el período mostrado: ${Object.entries(sm).map(([k,m])=>`${esc(k)} ${m.trades} ops, ${sg(m.expectancy_r,3)} R`).join(" · ")}</div>`;
+}
+
+function renderProt(){
+  $("prots").innerHTML = (S.protections||[]).map(p=>`<div class="prot"><span class="dot ${p.ok?"ok":"no"}"></span><div><b>${esc(p.name)}</b><div class="sub">${esc(p.detail)}</div></div></div>`).join("");
+  const L = S.limits, c = S.costs_model;
+  $("costBadge").innerHTML = c.is_estimate ? '<span class="estm">COSTOS ESTIMADOS</span>' : '<span class="brk">COSTOS DEL BROKER</span>';
+  $("limits").innerHTML = `<div class="sub" style="margin-bottom:6px">Origen de costos: ${esc(c.reference)}</div>` + [
+    ["Riesgo máx. por operación", L.risk_per_trade_pct+"% de min(capital, inicial)"],["Pérdida diaria máx.", L.daily_loss_pct+"%"],["Pérdida semanal máx.", L.weekly_loss_pct+"%"],
+    ["Operaciones abiertas máx.", L.max_open_positions],["Pérdidas seguidas máx./día", L.max_consecutive_losses],["Operaciones máx./día", L.max_trades_per_day],
+    ["Cortacircuitos (drawdown total)", L.max_total_drawdown_pct+"%"],["Spread máx. para entrar", L.max_spread_mult+"× normal"],
+    ["Tamaño mínimo (broker)", S.account.min_units_oz+" oz"],["Spread", "USD "+nf(c.spread)+"/oz"],
+    ["Comisión", "USD "+nf(c.commission_per_lot_rt)+"/lote ida y vuelta"],["Deslizamiento entrada / stop", nf(c.slippage_entry)+" / "+nf(c.slippage_stop)+" USD/oz"],
+    ["Swap largo / corto", nf(c.swap_long_per_oz_night)+" / "+nf(c.swap_short_per_oz_night)+" USD/oz/noche"]
+  ].map(x=>`<div class="lv"><span style="font-family:inherit">${x[0]}</span><span>${esc(x[1])}</span></div>`).join("");
+  const rr = (S.account||{}).rejection_reasons || {};
+  $("rejReasons").innerHTML = Object.entries(rr).map(([k,v])=>`<div class="lv"><span style="font-family:inherit">${esc(k)}</span><span>${v}</span></div>`).join("") || `<div class="empty">Sin rechazos.</div>`;
+  const kb = $("killBtn");
+  if (!EMB && !REMOTE){ kb.style.display="block"; kb.disabled = !!S.kill_switch; kb.textContent = S.kill_switch ? "Nuevas entradas detenidas" : "Detener nuevas entradas";
+    $("killNote").textContent = "Para reanudar se requiere la línea de comandos (python -m goldintel resume)."; }
+  if (REMOTE) $("killNote").textContent = "Para detener el bot: GitHub → Actions → «GOLD INTELLIGENCE» → ··· → Disable workflow.";
+}
+$("killBtn").onclick = async () => {
+  if (!confirm("¿Detener todas las nuevas entradas simuladas?")) return;
+  await fetch("/api/kill"+(token?"?token="+encodeURIComponent(token):""), {method:"POST"}); load();
+};
+
+// ---------- gráficos (canvas propio, sin librerías) ----------
+function setup(cv){
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  if (!r.width) return null;
+  cv.width = r.width*dpr; cv.height = r.height*dpr;
+  const g = cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0);
+  return {g, w:r.width, h:r.height};
+}
+let chartGeom = null;
+function drawChart(hover){
+  if (!S) return;
+  const c = S.charts[tf]; const cv = $("chart"); const s = setup(cv); if (!s || !c || !c.candles.length) return;
+  const {g,w,h} = s, padR = 62, padB = 22, padT = 8;
+  const cs = c.candles, n = cs.length;
+  let lo = Infinity, hi = -Infinity;
+  cs.forEach(k=>{lo=Math.min(lo,k[3]); hi=Math.max(hi,k[2]);});
+  const lv = S.analysis.levels || {};
+  const pad = (hi-lo)*0.06; lo-=pad; hi+=pad;
+  const X = i => (i+0.5)*(w-padR)/n, Y = p => padT + (hi-p)/(hi-lo)*(h-padT-padB);
+  const bw = Math.max(1, (w-padR)/n*0.62);
+  g.clearRect(0,0,w,h); g.font = "11px ui-monospace, Menlo, monospace"; g.fillStyle = "#8e939c";
+  for (let k=0;k<=5;k++){ const p = lo + (hi-lo)*k/5, y = Y(p); g.strokeStyle="#1f232a"; g.beginPath(); g.moveTo(0,y); g.lineTo(w-padR,y); g.stroke(); g.fillText(nf(p,1), w-padR+6, y+4); }
+  const step = Math.ceil(n/5);
+  for (let i=0;i<n;i+=step){ const d=new Date(cs[i][0]*1000); g.fillText(tf==="D1"||tf==="H4" ? d.toLocaleDateString("es-AR",{day:"2-digit",month:"2-digit"}) : d.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"}), X(i)-14, h-6); }
+  const dash = (p, col) => { if (p<lo||p>hi) return; g.setLineDash([4,4]); g.strokeStyle=col; g.beginPath(); g.moveTo(0,Y(p)); g.lineTo(w-padR,Y(p)); g.stroke(); g.setLineDash([]); };
+  (lv.supports||[]).forEach(x=>dash(x.price,"rgba(63,182,139,.55)")); (lv.resistances||[]).forEach(x=>dash(x.price,"rgba(224,96,90,.55)"));
+  cs.forEach((k,i)=>{ const up = k[4]>=k[1]; g.strokeStyle = g.fillStyle = up ? "#3fb68b" : "#e0605a";
+    g.beginPath(); g.moveTo(X(i),Y(k[2])); g.lineTo(X(i),Y(k[3])); g.stroke();
+    const y1=Y(Math.max(k[1],k[4])), y2=Y(Math.min(k[1],k[4])); g.fillRect(X(i)-bw/2, y1, bw, Math.max(1,y2-y1)); });
+  const line = (arr,col) => { g.strokeStyle=col; g.lineWidth=1.4; g.beginPath(); let st=false; arr.forEach((v,i)=>{ if(v==null) return; st ? g.lineTo(X(i),Y(v)) : g.moveTo(X(i),Y(v)); st=true;}); g.stroke(); g.lineWidth=1; };
+  line(c.ema50,"#7d828b"); line(c.ema20,"#d6a83f");
+  const idxOf = ts => { let lo_=0, hi_=n-1; if (ts < cs[0][0]) return -1; while (lo_<hi_){ const mid=(lo_+hi_+1)>>1; if (cs[mid][0]<=ts) lo_=mid; else hi_=mid-1; } return lo_; };
+  (c.markers||[]).forEach(m=>{ const i = idxOf(m.ts); if (i<0||i>=n) return; const x=X(i), y=Y(m.price);
+    g.fillStyle = m.kind==="entrada" ? (m.side>0?"#6fe0b3":"#ff9a94") : "#f1cf7a";
+    g.beginPath(); if (m.kind==="entrada"){ const d=m.side>0?1:-1; g.moveTo(x,y); g.lineTo(x-5,y+9*d); g.lineTo(x+5,y+9*d); } else { g.arc(x,y,3.5,0,7); } g.fill(); });
+  const last = cs[n-1][4]; g.fillStyle="#d6a83f"; g.fillRect(w-padR+1, Y(last)-9, padR-2, 18); g.fillStyle="#1a1405"; g.fillText(nf(last,1), w-padR+5, Y(last)+4);
+  chartGeom = {X, n, padR, w, cs};
+  if (hover!=null){ const i=hover; g.strokeStyle="rgba(255,255,255,.25)"; g.beginPath(); g.moveTo(X(i),0); g.lineTo(X(i),h-padB); g.stroke();
+    const k=cs[i]; $("tip").textContent = `${dtf(k[0])}  O ${nf(k[1])} H ${nf(k[2])} L ${nf(k[3])} C ${nf(k[4])}`; }
+}
+function hoverAt(ev){ if(!chartGeom) return; const r=$("chart").getBoundingClientRect(); const px=(ev.touches?ev.touches[0].clientX:ev.clientX)-r.left;
+  const i = Math.max(0, Math.min(chartGeom.n-1, Math.floor(px/((chartGeom.w-chartGeom.padR)/chartGeom.n)))); drawChart(i); }
+$("chart").addEventListener("pointermove", hoverAt); $("chart").addEventListener("pointerdown", hoverAt);
+
+function drawEquity(){
+  if (!S) return; const s = setup($("eq")); if (!s) return; const {g,w,h} = s;
+  const pts = (S.account.equity_curve||[]).filter(p=>p[1]!=null); g.clearRect(0,0,w,h);
+  if (pts.length < 2){ g.fillStyle="#8e939c"; g.font="13px sans-serif"; g.fillText("Sin operaciones cerradas todavía", 10, h/2); return; }
+  let lo=Math.min(...pts.map(p=>p[1])), hi=Math.max(...pts.map(p=>p[1])); const pd=(hi-lo)*0.1||1; lo-=pd; hi+=pd;
+  const X=i=>8+i*(w-70)/(pts.length-1), Y=v=>8+(hi-v)/(hi-lo)*(h-20);
+  g.font="11px ui-monospace, Menlo, monospace"; g.fillStyle="#8e939c";
+  [lo+pd,hi-pd].forEach(v=>{g.fillText(nf(v,0), w-58, Y(v)+4);});
+  const init = S.account.initial; g.setLineDash([3,4]); g.strokeStyle="#3a3f48"; g.beginPath(); g.moveTo(0,Y(init)); g.lineTo(w-64,Y(init)); g.stroke(); g.setLineDash([]);
+  const grd = g.createLinearGradient(0,0,0,h); grd.addColorStop(0,"rgba(214,168,63,.35)"); grd.addColorStop(1,"rgba(214,168,63,0)");
+  g.beginPath(); pts.forEach((p,i)=> i?g.lineTo(X(i),Y(p[1])):g.moveTo(X(i),Y(p[1]))); g.strokeStyle="#d6a83f"; g.lineWidth=2; g.stroke();
+  g.lineTo(X(pts.length-1),h); g.lineTo(X(0),h); g.closePath(); g.fillStyle=grd; g.fill(); g.lineWidth=1;
+}
+function drawAll(){ drawChart(); drawEquity(); }
+window.addEventListener("resize", ()=>requestAnimationFrame(drawAll));
+load();
+if (!EMB) setInterval(load, REMOTE ? 60000 : 30000);
+})();
+</script>
+</body>
+</html>
