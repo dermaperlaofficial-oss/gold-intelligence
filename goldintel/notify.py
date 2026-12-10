@@ -264,7 +264,9 @@ def collect(snap: dict, new_decisions: list[dict], shadows: dict, state: dict, n
 
     # Noticias y calendario
     f = snap.get("fundamentals") or {}
-    sent = set(st.get("news", []))
+    # Lista ordenada (no un set): al recortar a 300 se conservan las MÁS RECIENTES (v0.4.2; antes un set
+    # sin orden podía descartar huellas recientes y repetir una noticia ya enviada).
+    sent = list(dict.fromkeys(st.get("news", [])))
     def important(n):
         if n.get("impact") == "alto":
             return True
@@ -274,16 +276,17 @@ def collect(snap: dict, new_decisions: list[dict], shadows: dict, state: dict, n
              and _h(n["title"]) not in sent]
     for n in fresh[:3]:
         msgs.append(news_message(n))
-        sent.add(_h(n["title"]))
-    st["news"] = list(sent)[-300:]
-    ev_sent = set(st.get("events", []))
+        if _h(n["title"]) not in sent:
+            sent.append(_h(n["title"]))
+    st["news"] = sent[-300:]
+    ev_sent = list(dict.fromkeys(st.get("events", [])))
     for e in f.get("events", []):
         if e.get("impact") == "High" and 0 <= e["ts"] - now <= 3600 and _h(e["title"] + str(e["ts"])) not in ev_sent:
             mins = (e["ts"] - now) // 60
             msgs.append(f"🗓️ En {mins} min: {e['title']} ({e.get('country')}, alto impacto). "
                         "No se abren operaciones de corto plazo 30 min antes y después.")
-            ev_sent.add(_h(e["title"] + str(e["ts"])))
-    st["events"] = list(ev_sent)[-200:]
+            ev_sent.append(_h(e["title"] + str(e["ts"])))
+    st["events"] = ev_sent[-200:]
 
     # Resumen horario (con el mercado abierto) y diario
     hour = now // 3600

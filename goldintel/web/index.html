@@ -239,7 +239,9 @@ const dt = ts => ts ? new Date(ts*1000).toLocaleString("es-AR",{day:"2-digit",mo
 const dtf = ts => ts ? new Date(ts*1000).toLocaleString("es-AR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}) : "—";
 const token = new URLSearchParams(location.search).get("token") || "";
 const EMB = window.__SNAPSHOT__;
-const REMOTE = !EMB && /\.github\.io$/.test(location.hostname);
+// Google Apps Script: el panel se sirve como aplicación web privada (sólo la cuenta dueña puede abrirla)
+const GAS = !EMB && typeof google !== "undefined" && google.script && google.script.run;
+const REMOTE = !EMB && !GAS && /\.github\.io$/.test(location.hostname);
 const LS = { get(k){ try { return localStorage.getItem(k) || ""; } catch(e) { return ""; } },
              set(k,v){ try { localStorage.setItem(k,v); } catch(e) {} }, del(k){ try { localStorage.removeItem(k); } catch(e) {} } };
 (function(){ const m = location.hash.match(/clave=([^&]+)/); if (m) { LS.set("gi_panel_key", decodeURIComponent(m[1])); history.replaceState(null, "", location.pathname); } })();
@@ -279,6 +281,12 @@ document.querySelectorAll("#tradeSeg button").forEach(b => b.onclick = () => {
 
 async function load(){
   if (EMB) { S = EMB; render(); return; }
+  if (GAS) {
+    google.script.run.withSuccessHandler(t => { S = JSON.parse(t); $("err").style.display="none"; render(); })
+      .withFailureHandler(e => { $("err").style.display="block"; $("err").textContent = "No se pudo cargar el análisis: " + (e && e.message || e); })
+      .panelData();
+    return;
+  }
   if (REMOTE) {
     const k = LS.get("gi_panel_key");
     if (!k) { $("keyForm").style.display="block"; return; }
@@ -475,9 +483,12 @@ function renderProt(){
   if (!EMB && !REMOTE){ kb.style.display="block"; kb.disabled = !!S.kill_switch; kb.textContent = S.kill_switch ? "Nuevas entradas detenidas" : "Detener nuevas entradas";
     $("killNote").textContent = "Para reanudar se requiere la línea de comandos (python -m goldintel resume)."; }
   if (REMOTE) $("killNote").textContent = "Para detener el bot: GitHub → Actions → «GOLD INTELLIGENCE» → ··· → Disable workflow.";
+  if (GAS){ kb.style.display="block"; kb.disabled = !!S.kill_switch; kb.textContent = S.kill_switch ? "Nuevas entradas detenidas" : "Detener nuevas entradas";
+    $("killNote").textContent = "Para reanudar: en Apps Script ejecutá la función reanudarEntradas."; }
 }
 $("killBtn").onclick = async () => {
   if (!confirm("¿Detener todas las nuevas entradas simuladas?")) return;
+  if (GAS) { google.script.run.withSuccessHandler(load).detenerEntradas(); return; }
   await fetch("/api/kill"+(token?"?token="+encodeURIComponent(token):""), {method:"POST"}); load();
 };
 
@@ -541,7 +552,7 @@ function drawEquity(){
 function drawAll(){ drawChart(); drawEquity(); }
 window.addEventListener("resize", ()=>requestAnimationFrame(drawAll));
 load();
-if (!EMB) setInterval(load, REMOTE ? 60000 : 30000);
+if (!EMB) setInterval(load, GAS ? 120000 : (REMOTE ? 60000 : 30000));
 })();
 </script>
 </body>

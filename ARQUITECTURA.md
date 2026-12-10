@@ -135,3 +135,9 @@ Cada noticia trae: relevancia, posible impacto (alcista/bajista/neutral/incierta
 horizonte, confianza, tipo (comunicado oficial / noticia / movimiento ya ocurrido / opinión),
 el HECHO con su grado de confirmación y la INTERPRETACIÓN automática, rotulada como posibilidad.
 Las noticias sólo informan: no abren, cierran ni bloquean operaciones.
+
+## Infraestructura en Google Apps Script (v0.4.2)
+Ver `appsscript/LEEME.md`. El bot de GitHub queda como respaldo (sin cambios de código); su horario se pausa desde la
+web de GitHub cuando Google completa el primer ciclo, para no duplicar avisos ni créditos.
+Corrección v0.4.2 (ambas versiones): las huellas de noticias enviadas se guardan en orden y se conservan las 300 más
+recientes (antes un `set` sin orden podía descartar huellas recientes y repetir una noticia).

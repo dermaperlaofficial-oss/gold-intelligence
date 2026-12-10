@@ -325,3 +325,17 @@ class TestEndToEndLearning(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestNotifyDedupeOrder(unittest.TestCase):
+    def test_recent_news_hashes_survive_truncation(self):
+        """v0.4.2: al recortar a 300 huellas se conservan las más recientes (antes un set podía repetir avisos)."""
+        from goldintel.notify import _h
+        old = [f"{i:016x}" for i in range(300)]
+        snap = {"status": {"state": "OBSERVANDO", "reason": "x"}, "analysis": {"timeframes": []}, "price": {"last": 1},
+                "generated_at": MON, "fundamentals": {"news": [{"title": "Fed signals rate cuts", "impact": "alto", "ts": MON}]}}
+        msgs, st = collect(snap, [], {}, {"started": 1, "status": "OBSERVANDO", "news": old}, MON)
+        self.assertEqual(len(st["news"]), 300)
+        self.assertEqual(st["news"][-1], _h("Fed signals rate cuts"))
+        msgs2, st2 = collect(snap, [], {}, st, MON + 300)
+        self.assertFalse(any(m.startswith("📰") for m in msgs2))
