@@ -5,7 +5,7 @@ on:
   # EJECUCIÓN AUTOMÁTICA ACTIVADA (autorizada el 10/12/2026): cada 5 min, domingo a viernes (UTC).
   # Para pausarla: Actions → GOLD INTELLIGENCE → ··· → Disable workflow.
   schedule:
-    - cron: "3,8,13,18,23,28,33,38,43,48,53,58 * * * 0-5"   # evita el minuto 0 (horas de alta carga)
+    - cron: "4,8,13,18,23,28,33,38,43,48,53,58 * * * 0-5"   # evita el minuto 0 (horas de alta carga)
   workflow_dispatch: {}
 permissions:
   contents: write          # sólo para guardar el estado cifrado en la rama "estado"
