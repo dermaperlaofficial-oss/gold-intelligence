@@ -2,10 +2,10 @@
 # Sólo simulación: no existe código para operar con dinero real ni para conectar brokers.
 name: GOLD INTELLIGENCE
 on:
-  # EJECUCIÓN AUTOMÁTICA DESACTIVADA. El bot sólo corre si lo lanzás a mano (Actions → Run workflow).
-  # Para activarla cada 5 minutos, quitá el "#" de las dos líneas siguientes (sólo con autorización expresa):
-  # schedule:
-  #   - cron: "3,8,13,18,23,28,33,38,43,48,53,58 * * * 0-5"   # evita el minuto 0 (horas de alta carga)
+  # EJECUCIÓN AUTOMÁTICA ACTIVADA (autorizada el 10/12/2026): cada 5 min, domingo a viernes (UTC).
+  # Para pausarla: Actions → GOLD INTELLIGENCE → ··· → Disable workflow.
+  schedule:
+    - cron: "3,8,13,18,23,28,33,38,43,48,53,58 * * * 0-5"   # evita el minuto 0 (horas de alta carga)
   workflow_dispatch: {}
 permissions:
   contents: write          # sólo para guardar el estado cifrado en la rama "estado"
