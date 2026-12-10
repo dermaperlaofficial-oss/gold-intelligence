@@ -19,7 +19,7 @@ var _ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash
 function htmlUnescape(s) {
   return String(s).replace(/&(#x[0-9a-fA-F]+|#[0-9]+|[A-Za-z][A-Za-z0-9]*);/g, function (m, e) {
     if (e[0] === '#') { var cp = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
-      return (cp > 0 && cp < 0x110000) ? String.fromCodePoint(cp) : '�'; }
+      return (cp > 0 && cp < 0x110000) ? String.fromCodePoint(cp) : '\uFFFD'; }
     return _ENT[e] !== undefined ? _ENT[e] : m;
   });
 }
