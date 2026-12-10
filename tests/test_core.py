@@ -409,3 +409,23 @@ class TestSimulator(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestLimitsAtStartup(unittest.TestCase):
+    """v0.3.4: los límites diario y semanal valen USD 5 y USD 15 desde el arranque (antes se mostraban en 0)."""
+
+    def test_new_account_has_budgets(self):
+        g = RiskGuard(RiskLimits(), Instrument(), Costs(CostModel(), Instrument()))
+        acc = Account(1000)
+        self.assertEqual((g.daily_limit_usd(acc), g.weekly_limit_usd(acc)), (5.0, 15.0))
+        detail = {p["name"]: p["detail"] for p in g.status(acc, GuardContext(), 0)}
+        self.assertIn("de 5.00", detail["Pérdida diaria"])
+        self.assertIn("de 15.00", detail["Pérdida semanal"])
+
+    def test_saved_state_with_zero_budgets_is_repaired_by_roll(self):
+        old = Account(1000).to_dict()
+        old.update(day_key="", day_start_equity=0.0, week_key="", week_start_equity=0.0)
+        acc = Account.from_dict(old)
+        acc.roll(MON)
+        g = RiskGuard(RiskLimits(), Instrument(), Costs(CostModel(), Instrument()))
+        self.assertEqual((g.daily_limit_usd(acc), g.weekly_limit_usd(acc)), (5.0, 15.0))

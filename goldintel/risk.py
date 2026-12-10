@@ -70,6 +70,9 @@ class Account:
         if self.equity == 0.0:
             self.equity = self.initial
         self.peak = max(self.peak, self.equity)
+        # Presupuestos válidos desde el primer momento (antes de procesar la primera vela)
+        self.day_start_equity = self.day_start_equity or self.equity
+        self.week_start_equity = self.week_start_equity or self.equity
 
     def roll(self, ts: int) -> None:
         dk, wk = trading_day_key(ts), trading_week_key(ts)

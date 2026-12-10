@@ -163,6 +163,7 @@ class PaperTrader:
         new = [i for i in range(len(base)) if base[i].ts > self.last_ts]
         for sim in (self.main, self.frac, *self.shadows.values()):
             sim.ready_floor = now   # nunca ejecutar a precios anteriores a este ciclo
+            sim.account.roll(now)   # abre el día/semana de trading aunque no haya velas nuevas
         try:
             for i in new:
                 engine.step(fs, i)

@@ -166,3 +166,12 @@ class TestWorkflows(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestFirstCycleLimits(unittest.TestCase):
+    def test_first_cycle_snapshot_shows_real_limits(self):
+        st, tg, snap = cycles(1)
+        detail = {p["name"]: p["detail"] for p in snap["protections"]}
+        self.assertIn("de 5.00", detail["Pérdida diaria"])
+        self.assertIn("de 15.00", detail["Pérdida semanal"])
+        self.assertTrue(next(p for p in snap["protections"] if p["name"] == "Pérdida diaria")["ok"])
