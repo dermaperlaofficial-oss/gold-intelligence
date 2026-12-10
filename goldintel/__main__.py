@@ -76,8 +76,14 @@ def research(base, settings: Settings, store: Store, source: str, notes: list[st
                [Runner(s, sim, validated=False) for sim in (main, frac) for s in ALL_STRATEGIES])
     shadows = {s.key: Simulator(f"sombra:{s.key}", L, RESEARCH_INSTRUMENT, C, Journal(keep=200), log_rejections=False,
                                 **lat) for s in ALL_STRATEGIES}
+    from .evaluation import evaluate
+    from .experiments import CounterfactualTracker
+    from .snapshot import learning_block
+    tracker = CounterfactualTracker(C, FRACTIONAL_INSTRUMENT, latency_sec=settings.execution_latency_sec)
+    frac.on_reject = tracker.on_reject
     ctxb = backtest_context(fs, flags)
-    eng = Engine(runners + [Runner(BY_KEY[k], sim) for k, sim in shadows.items()], ctxb)
+    eng = Engine(runners + [Runner(BY_KEY[k], sim, experimental=True) for k, sim in shadows.items()], ctxb,
+                 observers=[tracker])
     for i in range(split, n):
         eng.step(fs, i)
     for sim in [main, frac, *shadows.values()]:
@@ -92,12 +98,17 @@ def research(base, settings: Settings, store: Store, source: str, notes: list[st
         if sim.rejection_reasons:
             top = sorted(sim.rejection_reasons.items(), key=lambda x: -x[1])[:3]
             echo("  Principales motivos de rechazo: " + "; ".join(f"{k} ({v})" for k, v in top))
+    learning_eval, _ = evaluate(tracker.records, {}, int(time.time()))
+    echo(f"Seguimiento de rechazos (histórico): {tracker.counts()} · reglas evaluadas: "
+         + ", ".join(f"{r['code']} n={r['n']} {r.get('verdict', '')}" for r in learning_eval["rows"][:6]))
     snap = build(mode=mode, source=source, fs=fs, main=main, frac=frac, active=active, reports=reports, shadows=shadows,
                  ctx=ctx, journal_tail=journal.tail(400), fundamentals=None, now=int(time.time()), notes=notes,
-                 period={"start": base[0].ts, "split": t_split, "end": base[-1].ts})
+                 period={"start": base[0].ts, "split": t_split, "end": base[-1].ts},
+                 learning=learning_block(learning_eval, tracker, "histórico (backtest)"))
     store.put("snapshot", snap)
     store.put("validation", {"reports": reports, "active": active, "ts": int(time.time()), "source": source,
                              "data_kind": kind, "cost_origin": C.origin})
+    store.put("learning_backtest", {"evaluation": learning_eval, "counts": tracker.counts(), "ts": int(time.time())})
     return snap
 
 

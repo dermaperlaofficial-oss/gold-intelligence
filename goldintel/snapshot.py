@@ -87,6 +87,16 @@ def provenance_block(fs: FrameSet, fetch_log: list[dict] | None = None) -> dict:
     }
 
 
+def learning_block(evaluation: dict, tracker, source: str) -> dict:
+    keep = ("id", "strategy", "side", "decided_at", "status", "entry_ts", "entry_price", "exit_ts", "exit_reason",
+            "r", "mfe_r", "mae_r", "effective_codes", "unique_code", "stage")
+    recent = [{k: r.get(k) for k in keep} for r in tracker.records[-60:]][::-1]
+    return {"source": source, "evaluation": evaluation, "counts": tracker.counts(),
+            "not_evaluable": tracker.not_evaluable, "recent": recent,
+            "note": ("Contabilidad EXPERIMENTAL separada: simula las oportunidades rechazadas para medir si los rechazos "
+                     "fueron acertados. No afecta al capital ni modifica reglas.")}
+
+
 def system_state(ctx: GuardContext, sim: Simulator, active: str | None, degraded_reason: str = "") -> dict:
     if ctx.operational_error or not ctx.data_ok:
         return {"state": "DETENIDO", "reason": ctx.operational_error or "; ".join(ctx.data_issues)}
@@ -109,7 +119,7 @@ def build(*, mode: str, source: str, fs: FrameSet, main: Simulator, frac: Simula
           reports: list[dict], shadows: dict[str, Simulator], ctx: GuardContext, journal_tail: list[dict],
           fundamentals: dict | None, now: int | None = None, live: dict | None = None, notes: list[str] | None = None,
           degraded_reason: str = "", period: dict | None = None, fetch_log: list[dict] | None = None,
-          credits: dict | None = None) -> dict:
+          credits: dict | None = None, learning: dict | None = None) -> dict:
     i = len(fs.base) - 1
     last = fs.base[i]
     kind_of(last.src)
@@ -157,4 +167,5 @@ def build(*, mode: str, source: str, fs: FrameSet, main: Simulator, frac: Simula
         "shadow_trades": shadow_trades[:200],
         "shadow_metrics": {k: clean(compute(s.trades, s.account.initial)) for k, s in shadows.items()},
         "decisions": journal_tail[:300],
+        "learning": learning,
     }

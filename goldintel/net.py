@@ -15,7 +15,9 @@ ALLOWED_HOSTS = frozenset({
     "api.twelvedata.com",        # precios
     "api.stlouisfed.org",        # FRED (macro)
     "www.federalreserve.gov",    # comunicados RSS
-    "news.google.com",           # titulares RSS
+    "news.google.com",           # titulares RSS (sólo consultas específicas sobre oro y medios financieros)
+    "www.fxstreet.com",          # noticias de forex y materias primas (RSS)
+    "www.investing.com",         # noticias de materias primas (RSS)
     "nfs.faireconomy.media",     # calendario económico
     "api.telegram.org",          # notificaciones al celular (sólo mensajes salientes al chat del usuario)
 })

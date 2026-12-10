@@ -27,6 +27,28 @@ from .models import Signal
 
 EPS = 1e-9
 
+# Catálogo de reglas. Categorías:
+#   riesgo   — límites de riesgo: NUNCA se ajustan por evidencia (no se puede aumentar el riesgo).
+#   datos    — sin datos/mercado válidos el resultado no es evaluable (no se simula lo que no podía ocurrir).
+#   filtro   — filtros de calidad: se evalúan con el seguimiento de rechazos; cualquier cambio requiere
+#              evidencia estadística, confirmación en otro período y aprobación humana.
+#   validación — puertas de validación: sólo cambian con una nueva validación fuera de muestra.
+RULES = {
+    "KILL": ("riesgo", "Interruptor manual"), "BREAKER": ("riesgo", "Cortacircuitos"),
+    "LOSS_OVERRUN": ("riesgo", "Pérdida mayor a la planificada"), "CONSECUTIVE_LOSSES": ("riesgo", "Pérdidas seguidas"),
+    "TRADES_PER_DAY": ("riesgo", "Operaciones por día"), "MAX_POSITIONS": ("riesgo", "Posiciones abiertas"),
+    "DAILY_LOSS": ("riesgo", "Pérdida diaria"), "WEEKLY_LOSS": ("riesgo", "Pérdida semanal"),
+    "MIN_SIZE": ("riesgo", "Tamaño mínimo del broker"), "SIZE_ERROR": ("riesgo", "Error de tamaño"),
+    "OPERATIONAL": ("datos", "Error operativo"), "DATA": ("datos", "Calidad de datos"),
+    "MARKET_CLOSED": ("datos", "Mercado cerrado"), "STOP_INVALID": ("datos", "Stop inválido"),
+    "TARGET_INVALID": ("datos", "Objetivo inválido"), "EXPIRED": ("datos", "Orden vencida"),
+    "ABNORMAL": ("filtro", "Shock de precio / volatilidad"), "NEWS": ("filtro", "Ventana de noticias"),
+    "CALENDAR": ("filtro", "Calendario no disponible"), "FUNDAMENTAL": ("filtro", "Veto fundamental"),
+    "SPREAD": ("filtro", "Spread ampliado"), "COSTS": ("filtro", "Costos sobre riesgo"),
+    "REWARD_RISK": ("filtro", "Beneficio/riesgo mínimo"),
+    "NOT_VALIDATED": ("validación", "Estrategia no validada"), "DEGRADED": ("validación", "Estrategia deteriorada"),
+}
+
 
 @dataclass
 class GuardContext:
@@ -122,6 +144,7 @@ class GuardResult:
     loss_per_unit: float = 0.0
     cost_per_unit: float = 0.0
     net_rr: float = 0.0
+    codes: list = field(default_factory=list)   # un código por motivo (ver RULES)
 
 
 class RiskGuard:
@@ -155,18 +178,22 @@ class RiskGuard:
         return math.floor(units / step + EPS) * step
 
     # ---- bloqueos de cuenta ---------------------------------------------
-    def account_blocks(self, acc: Account) -> list[str]:
+    def account_block_items(self, acc: Account) -> list[tuple[str, str]]:
         L = self.limits
         out = []
         if acc.breaker:
-            out.append(f"Cortacircuitos activado: {acc.breaker_reason}")
+            out.append(("BREAKER", f"Cortacircuitos activado: {acc.breaker_reason}"))
         if acc.halted_day and acc.halted_day == acc.day_key:
-            out.append(f"Pausa hasta el próximo día: {acc.halted_reason}")
+            out.append(("LOSS_OVERRUN", f"Pausa hasta el próximo día: {acc.halted_reason}"))
         if acc.consec_losses >= L.max_consecutive_losses:
-            out.append(f"{acc.consec_losses} pérdidas seguidas hoy (máximo {L.max_consecutive_losses}): pausa hasta el próximo día")
+            out.append(("CONSECUTIVE_LOSSES", f"{acc.consec_losses} pérdidas seguidas hoy (máximo {L.max_consecutive_losses}): "
+                        "pausa hasta el próximo día"))
         if acc.day_trades >= L.max_trades_per_day:
-            out.append(f"Máximo de {L.max_trades_per_day} operaciones por día alcanzado")
+            out.append(("TRADES_PER_DAY", f"Máximo de {L.max_trades_per_day} operaciones por día alcanzado"))
         return out
+
+    def account_blocks(self, acc: Account) -> list[str]:
+        return [t for _, t in self.account_block_items(acc)]
 
     # ---- estado de protecciones (para el panel) ------------------------
     def status(self, acc: Account, ctx: GuardContext, open_positions: int, ts: int | None = None) -> list[dict]:
@@ -214,42 +241,48 @@ class RiskGuard:
     def evaluate_entry(self, acc: Account, sig: Signal, entry_price: float,
                        ctx: GuardContext, open_positions: int) -> GuardResult:
         reasons: list[str] = []
+        codes: list[str] = []
+
+        def add(code: str, text: str) -> None:   # el código sólo etiqueta el motivo; no cambia la regla
+            codes.append(code)
+            reasons.append(text)
         L = self.limits
         if self.kill_switch:
-            reasons.append("Interruptor manual activo: nuevas entradas detenidas")
-        reasons += self.account_blocks(acc)
+            add("KILL", "Interruptor manual activo: nuevas entradas detenidas")
+        for code, text in self.account_block_items(acc):
+            add(code, text)
         if ctx.operational_error:
-            reasons.append(f"Incertidumbre operativa: {ctx.operational_error}")
+            add("OPERATIONAL", f"Incertidumbre operativa: {ctx.operational_error}")
         if not ctx.data_ok:
-            reasons.append("Datos incompletos o dudosos: " + ("; ".join(ctx.data_issues) or "sin detalle"))
+            add("DATA", "Datos incompletos o dudosos: " + ("; ".join(ctx.data_issues) or "sin detalle"))
         if not ctx.market_open:
-            reasons.append("Mercado cerrado")
+            add("MARKET_CLOSED", "Mercado cerrado")
         if ctx.abnormal:
-            reasons.append(f"Condición anormal: {ctx.abnormal_reason}")
+            add("ABNORMAL", f"Condición anormal: {ctx.abnormal_reason}")
         if ctx.news_blackout:
-            reasons.append(f"Ventana de noticias de alto impacto: {ctx.news_reason}")
+            add("NEWS", f"Ventana de noticias de alto impacto: {ctx.news_reason}")
         if ctx.short_term and not ctx.calendar_ok:
-            reasons.append("Calendario económico no disponible (requerido para scalping/intradía)")
+            add("CALENDAR", "Calendario económico no disponible (requerido para scalping/intradía)")
         if not ctx.strategy_validated:
-            reasons.append("La estrategia no superó la validación fuera de muestra")
+            add("NOT_VALIDATED", "La estrategia no superó la validación fuera de muestra")
         if ctx.strategy_degraded:
-            reasons.append("Rendimiento reciente de la estrategia deteriorado: suspendida")
+            add("DEGRADED", "Rendimiento reciente de la estrategia deteriorado: suspendida")
         if open_positions >= L.max_open_positions:
-            reasons.append(f"Ya hay {open_positions} operación(es) abierta(s); máximo {L.max_open_positions}")
+            add("MAX_POSITIONS", f"Ya hay {open_positions} operación(es) abierta(s); máximo {L.max_open_positions}")
         if ctx.fundamental_bias is not None and sig.side * ctx.fundamental_bias <= -L.fundamental_veto:
-            reasons.append(f"La señal contradice el sesgo fundamental ({ctx.fundamental_bias:+.2f})")
+            add("FUNDAMENTAL", f"La señal contradice el sesgo fundamental ({ctx.fundamental_bias:+.2f})")
         spread_now = self.costs.spread_at(sig.ts, ctx.news_blackout)
         if spread_now > self.costs.m.spread * L.max_spread_mult + EPS:
-            reasons.append(f"Spread ampliado {spread_now:.2f} > {L.max_spread_mult}× el normal")
+            add("SPREAD", f"Spread ampliado {spread_now:.2f} > {L.max_spread_mult}× el normal")
 
         stop_dist = (entry_price - sig.stop) * sig.side
         reward_dist = (sig.target - entry_price) * sig.side
         if stop_dist <= 0:
-            reasons.append("Stop inválido (del lado equivocado del precio de entrada)")
-            return GuardResult(False, reasons)
+            add("STOP_INVALID", "Stop inválido (del lado equivocado del precio de entrada)")
+            return GuardResult(False, reasons, codes=codes)
         if reward_dist <= 0:
-            reasons.append("Objetivo inválido (ya alcanzado o del lado equivocado)")
-            return GuardResult(False, reasons)
+            add("TARGET_INVALID", "Objetivo inválido (ya alcanzado o del lado equivocado)")
+            return GuardResult(False, reasons, codes=codes)
 
         comm = self.costs.commission_per_unit()
         swap_risk = self.costs.worst_swap_per_unit(sig.side, sig.ts, sig.max_hold_sec, sig.close_eod)
@@ -257,26 +290,26 @@ class RiskGuard:
         cost_per_unit = self.costs.round_trip_cost_per_unit(sig.ts, ctx.news_blackout) + swap_risk
         net_rr = (reward_dist - comm - swap_risk) / loss_per_unit
         if cost_per_unit / loss_per_unit > L.max_cost_to_risk:
-            reasons.append(f"Costos demasiado altos: {cost_per_unit/loss_per_unit:.0%} de la pérdida máxima "
+            add("COSTS", f"Costos demasiado altos: {cost_per_unit/loss_per_unit:.0%} de la pérdida máxima "
                            f"(límite {L.max_cost_to_risk:.0%})")
         if net_rr < L.min_net_reward_risk:
-            reasons.append(f"Relación beneficio/riesgo neta {net_rr:.2f} < mínimo {L.min_net_reward_risk}")
+            add("REWARD_RISK", f"Relación beneficio/riesgo neta {net_rr:.2f} < mínimo {L.min_net_reward_risk}")
 
         per_trade = self.per_trade_usd(acc)
         day_rem, week_rem = self.remaining_budget(acc)
         if day_rem <= per_trade * 0.05:
-            reasons.append(f"Límite de pérdida diaria alcanzado ({L.daily_loss_pct}%)")
+            add("DAILY_LOSS", f"Límite de pérdida diaria alcanzado ({L.daily_loss_pct}%)")
         if week_rem <= per_trade * 0.05:
-            reasons.append(f"Límite de pérdida semanal alcanzado ({L.weekly_loss_pct}%)")
+            add("WEEKLY_LOSS", f"Límite de pérdida semanal alcanzado ({L.weekly_loss_pct}%)")
         budget = max(0.0, min(per_trade, day_rem, week_rem))
         units = self.round_units(budget / loss_per_unit) if budget > 0 else 0.0
         if budget > 0 and units + EPS < self.inst.min_units:
             min_risk = self.inst.min_units * loss_per_unit
-            reasons.append(
+            add("MIN_SIZE", 
                 f"El tamaño mínimo ({self.inst.min_units:g} oz) arriesgaría USD {min_risk:.2f} "
                 f"({min_risk/acc.equity:.2%}) > presupuesto USD {budget:.2f}")
         risk_usd = units * loss_per_unit
         if risk_usd > budget + 1e-6:   # salvaguarda final
-            reasons.append("Error de cálculo de tamaño: el riesgo supera el presupuesto")
+            add("SIZE_ERROR", "Error de cálculo de tamaño: el riesgo supera el presupuesto")
         ok = not reasons and units > 0
-        return GuardResult(ok, reasons, units, risk_usd, loss_per_unit, cost_per_unit, net_rr)
+        return GuardResult(ok, reasons, units, risk_usd, loss_per_unit, cost_per_unit, net_rr, codes)

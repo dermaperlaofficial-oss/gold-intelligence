@@ -17,7 +17,7 @@ from __future__ import annotations
 import hashlib
 import time
 
-from .markethours import market_open, trading_day_key
+from .markethours import market_open, trading_day_key, trading_week_key
 from .net import FetchError, get_json
 from .models import side_name
 
@@ -169,6 +169,50 @@ def _decision_messages(decs: list[dict]) -> list[str]:
     return msgs
 
 
+def weekly_report(snap: dict, week: str) -> str:
+    """Informe semanal: cuentas, seguimiento de rechazos y propuestas (nunca se aplican solas)."""
+    lines = [f"🧠 Informe semanal {week} · GOLD INTELLIGENCE (simulación)"]
+    for k in ("account", "account_fractional"):
+        if snap.get(k):
+            lines.append(account_line(snap[k]))
+    sm = snap.get("shadow_metrics") or {}
+    if sm:
+        lines.append("Cuentas sombra: " + " · ".join(f"{k} {m.get('trades', 0)} ops {m.get('expectancy_r') or 0:+.2f} R"
+                                                    for k, m in sm.items()))
+    L = snap.get("learning") or {}
+    ev, cnt = L.get("evaluation") or {}, L.get("counts") or {}
+    lines.append("Rechazos en seguimiento experimental: " + ", ".join(f"{k} {v}" for k, v in cnt.items()))
+    for r in (ev.get("rows") or [])[:6]:
+        ci = r.get("ci95") or [0, 0]
+        lines.append(f" • {r['name']}: n={r['n']}, {r.get('mean_r', 0):+.2f} R (IC95 {ci[0]:+.2f}/{ci[1]:+.2f}) → "
+                     f"{r.get('verdict', '')}")
+    props = ev.get("proposals") or []
+    if props:
+        lines.append("Propuestas (requieren tu aprobación; no se aplican solas):")
+        lines += [f" ▸ {p['text']} [{p['status']}]" for p in props]
+    else:
+        lines.append("Sin propuestas: todavía no hay evidencia suficiente para sugerir cambios.")
+    return "\n".join(lines)
+
+
+ARROW = {"alcista": "⬆️ alcista", "bajista": "⬇️ bajista", "neutral": "➖ neutral", "incierta": "↕️ incierta"}
+
+
+def news_message(n: dict) -> str:
+    """Noticia con su análisis: el HECHO separado de la INTERPRETACIÓN (que nunca es una certeza)."""
+    if "direccion" not in n:                                   # formato anterior
+        return f"📰 {n['title']}\n{n.get('source')} · {ba_time(n['ts'])} · {', '.join(n.get('tags', []))}"
+    rel = n.get("relevancia") or {}
+    fuentes = ", ".join(n.get("sources") or [n.get("source", "")])
+    return (f"📰 Oro · {n.get('tipo', 'noticia')}"
+            f"\n🗞️ Qué pasó: {n.get('que_paso') or n['hecho']['texto']}"
+            f"\n✅ Hecho: {n['hecho']['estado']} · {fuentes} · {ba_time(n['ts'])}"
+            f"\n🎯 Por qué importa para el oro ({rel.get('nivel')} relevancia: {', '.join(rel.get('canales', []))}): {n['interpretacion']}"
+            f"\n📊 Posible impacto: {ARROW.get(n['direccion'], n['direccion'])} · magnitud {n['magnitud']}"
+            f" · horizonte {n['horizonte']} · confianza {n['confianza']}"
+            f"\n🔤 Titular original: {n['title']}"
+            f"\nℹ️ {n['aviso']}")
+
 def collect(snap: dict, new_decisions: list[dict], shadows: dict, state: dict, now: int) -> tuple[list[str], dict]:
     """Devuelve (mensajes, nuevo_estado). `state` es lo notificado en el ciclo anterior."""
     st = dict(state or {})
@@ -221,10 +265,15 @@ def collect(snap: dict, new_decisions: list[dict], shadows: dict, state: dict, n
     # Noticias y calendario
     f = snap.get("fundamentals") or {}
     sent = set(st.get("news", []))
-    fresh = [n for n in f.get("news", []) if n.get("impact") == "alto" and now - n.get("ts", 0) <= 3 * 3600
+    def important(n):
+        if n.get("impact") == "alto":
+            return True
+        rel = (n.get("relevancia") or {}).get("nivel")
+        return rel == "alta" and n.get("magnitud") == "media" and n.get("direccion") in ("alcista", "bajista")
+    fresh = [n for n in f.get("news", []) if important(n) and now - n.get("ts", 0) <= 3 * 3600
              and _h(n["title"]) not in sent]
-    for n in fresh[:4]:
-        msgs.append(f"📰 {n['title']}\n{n.get('source')} · {ba_time(n['ts'])} · {', '.join(n.get('tags', []))}")
+    for n in fresh[:3]:
+        msgs.append(news_message(n))
         sent.add(_h(n["title"]))
     st["news"] = list(sent)[-300:]
     ev_sent = set(st.get("events", []))
@@ -249,4 +298,16 @@ def collect(snap: dict, new_decisions: list[dict], shadows: dict, state: dict, n
                 lines.append(account_line(snap[k]))
         msgs.append("\n".join(lines))
     st["day"] = day
+    # Informe semanal al cambiar la semana de trading, y aviso inmediato de propuestas nuevas
+    week = trading_week_key(now)
+    if st.get("week") and st["week"] != week:
+        msgs.append(weekly_report(snap, st["week"]))
+    st["week"] = week
+    sent_p = set(st.get("proposals_sent", []))
+    for prop in ((snap.get("learning") or {}).get("evaluation") or {}).get("proposals", []):
+        key = f"{prop['code']}|{prop['status']}"
+        if key not in sent_p:
+            msgs.append(f"🧪 Evidencia nueva sobre una regla\n{prop['text']}\nEstado: {prop['status']}")
+            sent_p.add(key)
+    st["proposals_sent"] = sorted(sent_p)[-50:]
     return msgs, st

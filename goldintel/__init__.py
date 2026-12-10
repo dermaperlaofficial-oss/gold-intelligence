@@ -1,4 +1,4 @@
 """GOLD INTELLIGENCE — análisis y simulación de XAU/USD (sin dinero real)."""
 
-__version__ = "0.3.4"
+__version__ = "0.4.1"
 SIMULATION_ONLY = True  # Esta versión nunca se conecta a cuentas reales.

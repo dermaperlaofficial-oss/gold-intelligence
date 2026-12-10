@@ -12,13 +12,15 @@ from . import fundamentals as fundmod
 from .backtest import degradation
 from .config import FRACTIONAL_INSTRUMENT, Settings
 from .data import check_quality
-from .engine import Engine, Runner
+from .engine import Engine, Runner, market_shock
+from .evaluation import evaluate
+from .experiments import CounterfactualTracker
 from .journal import Journal
 from .markethours import market_open
 from .provenance import EXTERNAL, REAL, ProvenanceError, assert_real
 from .risk import GuardContext
 from .simulator import Simulator
-from .snapshot import build
+from .snapshot import build, learning_block
 from .store import Store
 from .strategies import ALL_STRATEGIES, BY_KEY
 from .timeframes import FrameSet
@@ -54,6 +56,11 @@ class PaperTrader:
             st = store.get(key)
             if st:
                 sim.load_dict(st)
+        # Seguimiento experimental de rechazos: contabilidad aparte, nunca toca las cuentas (v0.4)
+        self.tracker = CounterfactualTracker(C, FRACTIONAL_INSTRUMENT, exit_lead_sec=1800)
+        if store.get("experiments"):
+            self.tracker.load_dict(store.get("experiments"))
+        self.frac.on_reject = self.tracker.on_reject
         self.shadows = {}
         for s in ALL_STRATEGIES:
             sim = Simulator(f"sombra:{s.key}", L, FRACTIONAL_INSTRUMENT, C, Journal(keep=300), log_rejections=False,
@@ -91,18 +98,19 @@ class PaperTrader:
 
     def _context(self, now: int, issues: list[str], op_error: str | None, fs: FrameSet):
         fund = self.fund
-        blackout, why = fund.blackout(now, self.s.news_blackout_minutes)
 
         def build_ctx(runner: Runner, i: int, t: int) -> GuardContext:
+            # Ventana de calendario evaluada a la hora de la decisión y según el estilo (v0.4)
+            blackout, why = fund.blackout(t, self.s.news_blackout_minutes, runner.strategy.style)
+            exp = runner.experimental
             ctx = GuardContext(
                 data_ok=not issues, data_issues=list(issues), market_open=market_open(t),
-                news_blackout=blackout, news_reason=why,
-                calendar_ok=fund.calendar_ok or not self.s.require_calendar,
+                news_blackout=blackout and not exp, news_reason="" if exp else why,
+                calendar_ok=exp or fund.calendar_ok or not self.s.require_calendar,
                 strategy_validated=runner.validated, strategy_degraded=runner.degraded,
-                operational_error=op_error, fundamental_bias=fund.bias, short_term=runner.strategy.short_term)
-            ar = fs.frames["M5"].atr_ratio[i]
-            if ar is not None and ar > 3.0:
-                ctx.abnormal, ctx.abnormal_reason = True, f"volatilidad M5 {ar:.1f}× su media"
+                operational_error=op_error, fundamental_bias=None if exp else fund.bias,
+                short_term=runner.strategy.short_term)
+            ctx.abnormal, ctx.abnormal_reason = market_shock(fs, i)
             return ctx
         return build_ctx
 
@@ -150,10 +158,11 @@ class PaperTrader:
                             for sim in (self.main, self.frac)]
         else:  # sin estrategia validada: se registran las oportunidades, pero todas se rechazan
             main_runners = [Runner(s, sim, validated=False) for sim in (self.main, self.frac) for s in ALL_STRATEGIES]
-        shadow_runners = [Runner(BY_KEY[k], sim) for k, sim in self.shadows.items()]
+        shadow_runners = [Runner(BY_KEY[k], sim, experimental=True) for k, sim in self.shadows.items()]
         ctx_builder = self._context(now, issues, op_error, fs)
         engine = Engine(main_runners + shadow_runners, ctx_builder,
-                        news_fn=lambda ts: self.fund.blackout(ts, self.s.news_blackout_minutes)[0])
+                        news_fn=lambda ts: self.fund.blackout(ts, self.s.news_blackout_minutes)[0],
+                        observers=[self.tracker])
 
         if self.last_ts is None:
             self.last_ts = base[-1].ts
@@ -164,6 +173,7 @@ class PaperTrader:
         for sim in (self.main, self.frac, *self.shadows.values()):
             sim.ready_floor = now   # nunca ejecutar a precios anteriores a este ciclo
             sim.account.roll(now)   # abre el día/semana de trading aunque no haya velas nuevas
+        self.tracker.ready_floor = now
         try:
             for i in new:
                 engine.step(fs, i)
@@ -186,6 +196,10 @@ class PaperTrader:
         for k, sim in self.shadows.items():
             self.store.put(f"sim_shadow_{k}", sim.to_dict())
         self.store.put("last_processed_ts", self.last_ts)
+        self.store.put("experiments", self.tracker.to_dict())
+        learning_eval, learning_state = evaluate(self.tracker.records, self.store.get("learning_state"), now)
+        self.store.put("learning_state", learning_state)
+        learning = learning_block(learning_eval, self.tracker, "en vivo")
 
         ctx_now = ctx_builder(main_runners[0], len(base) - 1, now)
         ctx_now.strategy_validated = bool(self.active)
@@ -200,7 +214,7 @@ class PaperTrader:
                      journal_tail=self.store.decisions(300),
                      fundamentals=self.fund.to_dict(now, self.s.news_blackout_minutes), now=now, live=self.live,
                      degraded_reason=self.degraded_reason, notes=notes, fetch_log=self.store.fetch_log(30),
-                     credits=meter.status() if meter else None)
+                     credits=meter.status() if meter else None, learning=learning)
         self.store.put("snapshot", snap)
         return snap
 

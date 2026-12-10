@@ -51,6 +51,7 @@ class Simulator:
         self.latency_sec = latency_sec        # demora modelada (backtest)
         self.ready_floor = 0                  # hora real del ciclo (paper trading)
         self.exit_lead_sec = exit_lead_sec    # anticipa el cierre de jornada para que la orden llegue a tiempo
+        self.on_reject = None                 # observador opcional de rechazos (seguimiento experimental)
         self.trades: list[Trade] = []
         self.equity_curve: list[tuple[int, float]] = []
         self.rejections = 0
@@ -67,8 +68,12 @@ class Simulator:
         return self.position is not None or self.pending is not None
 
     # ------------------------------------------------------------------
-    def _reject(self, sig: Signal, ts: int, reasons: list[str], stage: str) -> None:
+    def _reject(self, sig: Signal, ts: int, reasons: list[str], stage: str, codes: list[str] | None = None,
+                created: int | None = None) -> None:
         self.rejections += 1
+        if self.on_reject is not None:   # sólo observa (seguimiento experimental); no altera esta cuenta
+            self.on_reject(sig, created if created is not None else ts, list(codes or []), list(reasons), stage,
+                           self.ready_time(created if created is not None else ts), self.last_src)
         for r in reasons:
             key = re.sub(r"\d+(?:[.,]\d+)?", "N", r.split(":")[0]).strip()[:70]
             self.rejection_reasons[key] = self.rejection_reasons.get(key, 0) + 1
@@ -96,7 +101,7 @@ class Simulator:
         est_entry = self.costs.entry_price(sig.side, sig.ref_price, now, ctx.news_blackout)
         res = self.guard.evaluate_entry(self.account, sig, est_entry, ctx, int(self.busy))
         if not res.ok:
-            self._reject(sig, now, res.reasons, "señal")
+            self._reject(sig, now, res.reasons, "señal", res.codes)
             return False
         ready = self.ready_time(now)
         self.pending = (sig, now, ctx, ready)
@@ -130,12 +135,13 @@ class Simulator:
             return   # todavía no hay un precio posterior a la decisión: se espera
         self.pending = None
         if bar.ts - max(ready, created) > 2 * self.base_tf or not market_open(bar.ts):
-            self._reject(sig, bar.ts, ["Orden vencida: no hubo un precio válido poco después de la decisión"], "ejecución")
+            self._reject(sig, bar.ts, ["Orden vencida: no hubo un precio válido poco después de la decisión"], "ejecución",
+                         ["EXPIRED"], created)
             return
         entry = self.costs.entry_price(sig.side, bar.o, bar.ts, self.news)
         res = self.guard.evaluate_entry(self.account, sig, entry, ctx, 0)
         if not res.ok:
-            self._reject(sig, bar.ts, res.reasons, "ejecución")
+            self._reject(sig, bar.ts, res.reasons, "ejecución", res.codes, created)
             return
         spread = self.costs.spread_at(bar.ts, self.news)
         self.account.on_entry(bar.ts)

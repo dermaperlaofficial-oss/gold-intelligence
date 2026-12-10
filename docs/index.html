@@ -128,6 +128,7 @@ ul.reasons{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:13px}
     <button data-s="operaciones">Operaciones</button>
     <button data-s="decisiones">Decisiones</button>
     <button data-s="estrategias">Estrategias</button>
+    <button data-s="aprendizaje">Aprendizaje</button>
     <button data-s="protecciones">Protecciones</button>
   </nav>
 </header>
@@ -207,6 +208,11 @@ ul.reasons{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:13px}
 
   <section id="s-estrategias">
     <div class="card"><h2>Comparación de estrategias (validación fuera de muestra, neta de costos)</h2><div id="strats"></div></div>
+  </section>
+
+  <section id="s-aprendizaje">
+    <div class="card" style="margin-bottom:12px"><h2>¿Los rechazos fueron acertados?</h2><div id="learnNote" class="sub" style="margin-bottom:8px"></div><div class="tbl"><table id="learnTbl"></table></div><div id="learnProps" style="margin-top:10px"></div></div>
+    <div class="card"><h2>Experimentos recientes (contabilidad separada, no afecta al capital)</h2><div class="tbl"><table id="learnRecent"></table></div></div>
   </section>
 
   <section id="s-protecciones">
@@ -342,7 +348,7 @@ function render(){
   // gráfico
   $("tfs").innerHTML = Object.keys(s.charts).map(t=>`<button data-t="${t}" class="${t===tf?"on":""}">${t}</button>`).join("");
   $("tfs").querySelectorAll("button").forEach(b=>b.onclick=()=>{tf=b.dataset.t; $("tfs").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); drawChart();});
-  renderAnalysis(); renderNews(); renderTrades(); renderDecisions(); renderStrats(); renderProt();
+  renderAnalysis(); renderNews(); renderTrades(); renderDecisions(); renderStrats(); renderProt(); renderLearning();
   $("foot").textContent = `v${s.version} · actualizado ${dtf(s.generated_at)} · Ninguna cifra es una promesa de ganancia.`;
   const age = Math.round((Date.now()/1000 - s.generated_at)/60);
   $("stale").style.display = (s.mode==="paper" && age > 20) ? "block" : "none";
@@ -366,7 +372,7 @@ function renderAnalysis(){
   if (!f) { $("macro").innerHTML = `<div class="empty">Sin datos fundamentales en este modo. En paper trading se usan FRED (dólar, tasas reales, tasas a 2 años, inflación implícita), titulares RSS y el calendario económico.</div>`; return; }
   let mh = `<div style="margin-bottom:8px">${esc(f.bias_text)}</div>`;
   (f.macro||[]).forEach(x=> mh += `<div class="lv"><span style="font-family:inherit">${esc(x.name)}</span><span class="${x.effect==="favorable"?"up":x.effect==="desfavorable"?"down":""}">${nf(x.value,2)} (${sg(x.change,2)})</span></div>`);
-  mh += `<div class="sub" style="margin-top:8px">Tono de titulares: ${sg(f.news_tone,2)} (heurística por palabras clave; orientativo).</div>`;
+  mh += `<div class="sub" style="margin-top:8px">Tono de noticias del oro: ${sg(f.news_tone,2)} (ponderado por confianza; orientativo, no interviene en las operaciones).</div>`;
   if ((f.errors||[]).length) mh += `<div class="sub down" style="margin-top:6px">${f.errors.map(esc).join("<br>")}</div>`;
   $("macro").innerHTML = mh;
 }
@@ -379,7 +385,22 @@ function renderNews(){
   $("calendar").innerHTML = (f.blackout ? `<div class="notes">Ventana de noticias activa: ${esc(f.blackout_reason)} — no se abren operaciones de corto plazo.</div>` : "") +
     (f.calendar_ok ? (ev.map(e=>`<div class="news"><div>${esc(e.title)}</div><div class="meta"><span>${dt(e.ts)}</span><span class="tag ${e.impact==="High"?"hi":""}">${e.impact==="High"?"alto impacto":"impacto medio"}</span>${e.forecast?`<span>prev. ${esc(e.forecast)}</span>`:""}${e.previous?`<span>ant. ${esc(e.previous)}</span>`:""}</div></div>`).join("") || `<div class="empty">Sin eventos relevantes.</div>`)
       : `<div class="empty down">Calendario no disponible: las estrategias de corto plazo quedan bloqueadas.</div>`);
-  $("news").innerHTML = (f.news||[]).slice(0,40).map(n=>`<div class="news"><div>${n.link?`<a href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">${esc(n.title)}</a>`:esc(n.title)}</div><div class="meta"><span>${esc(n.source)}</span><span>${dt(n.ts)}</span>${n.impact==="alto"?`<span class="tag hi">alto impacto</span>`:""}${(n.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div></div>`).join("") || `<div class="empty">Sin noticias.</div>`;
+  const AR = {alcista:"⬆ alcista", bajista:"⬇ bajista", neutral:"– neutral", incierta:"↕ incierta"};
+  const srcs = (f.news_sources||[]);
+  const srcLine = srcs.length ? `<div class="sub" style="margin-bottom:6px">Fuentes: ${srcs.map(s=>`${esc(s.name)} ${s.ok?`✓ ${s.kept}/${s.read}`:"✗ sin respuesta"}`).join(" · ")}</div>` : "";
+  $("news").innerHTML = srcLine + ((f.news||[]).slice(0,40).map(n=>{
+    const title = n.link?`<a href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">${esc(n.title)}</a>`:esc(n.title);
+    if (!n.direccion) return `<div class="news"><div>${title}</div><div class="meta"><span>${esc(n.source)}</span><span>${dt(n.ts)}</span>${(n.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div></div>`;
+    const r = n.relevancia||{};
+    const cls = n.direccion==="alcista"?"up":n.direccion==="bajista"?"down":"";
+    return `<div class="news"><div>${title}</div>
+      <div class="meta"><span>${esc(n.source)}</span><span>${dt(n.ts)}</span><span class="tag">${esc(n.tipo)}</span><span class="tag">${esc(n.hecho.estado)}</span></div>
+      <div class="meta"><span class="tag ${r.nivel==="alta"?"hi":""}">relevancia ${esc(r.nivel)}</span>${(r.canales||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
+      <div class="meta"><span class="${cls}">Posible impacto: ${esc(AR[n.direccion]||n.direccion)}</span><span>magnitud ${esc(n.magnitud)}</span><span>horizonte ${esc(n.horizonte)}</span><span>confianza ${esc(n.confianza)}</span></div>
+      ${n.que_paso?`<div style="margin-top:3px">Qué pasó: ${esc(n.que_paso)}</div>`:""}
+      <div class="sub" style="margin-top:3px">Por qué importa para el oro: ${esc(n.interpretacion)}</div></div>`;
+  }).join("") || `<div class="empty">Sin noticias relevantes para el oro.</div>`) +
+  `<div class="sub" style="margin-top:8px">Las interpretaciones son automáticas (reglas), indican posibilidades y no son predicciones. Las noticias no abren, cierran ni bloquean operaciones.</div>`;
 }
 
 function renderTrades(){
@@ -414,6 +435,26 @@ function renderStrats(){
     <ul class="reasons">${r.reasons.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("") || `<div class="empty">Sin validación todavía.</div>`;
   const sm = S.shadow_metrics || {};
   if (Object.keys(sm).length) $("strats").innerHTML += `<div class="sub" style="margin-top:8px">Cuentas sombra en el período mostrado: ${Object.entries(sm).map(([k,m])=>`${esc(k)} ${m.trades} ops, ${sg(m.expectancy_r,3)} R`).join(" · ")}</div>`;
+}
+
+function renderLearning(){
+  const L = S.learning;
+  if (!L){ $("learnNote").textContent = "Sin datos de seguimiento todavía."; $("learnTbl").innerHTML = ""; $("learnProps").innerHTML = ""; $("learnRecent").innerHTML = ""; return; }
+  const ev = L.evaluation || {}, c = L.counts || {};
+  $("learnNote").textContent = `${L.note} Fuente: ${L.source}. Método: ${ev.method || ""}. Estados: ${Object.entries(c).map(([k,v])=>k+" "+v).join(", ")}.`;
+  const rows = ev.rows || [];
+  $("learnTbl").innerHTML = rows.length ? `<tr><th>Regla (bloqueo único)</th><th>Tipo</th><th>n</th><th>Media R</th><th>IC 95%</th><th>Aciertos</th><th>Veredicto</th></tr>` +
+    rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.category)}</td><td class="num">${r.n}</td><td class="num ${cls(r.mean_r)}">${sg(r.mean_r,2)}</td><td class="num">${r.ci95?sg(r.ci95[0],2)+" / "+sg(r.ci95[1],2):"—"}</td><td class="num">${nf(r.win_rate,0)}%</td><td>${esc(r.verdict||"")}</td></tr>`).join("")
+    : `<tr><td class="empty">Todavía no hay experimentos cerrados.</td></tr>`;
+  const ov = ev.only_validation || {};
+  const props = ev.proposals || [];
+  $("learnProps").innerHTML = (ov.n ? `<div class="sub">Señales bloqueadas sólo por falta de validación: n=${ov.n}, ${sg(ov.mean_r,2)} R de media${ov.ci95?` (IC95 ${sg(ov.ci95[0],2)} / ${sg(ov.ci95[1],2)})`:""}.</div>` : "") +
+    (props.length ? props.map(p=>`<div class="notes" style="margin-top:8px">${esc(p.text)}<br><b>${esc(p.status)}</b></div>`).join("")
+      : `<div class="sub" style="margin-top:6px">Sin propuestas: el sistema sólo sugiere cambios con evidencia suficiente y confirmada, y nunca los aplica por sí mismo.</div>`);
+  const rec = L.recent || [];
+  $("learnRecent").innerHTML = rec.length ? `<tr><th>Decisión</th><th>Estrategia</th><th>Lado</th><th>Bloqueada por</th><th>Estado</th><th>Salida</th><th>R</th></tr>` +
+    rec.map(r=>`<tr><td>${dt(r.decided_at)}</td><td>${esc(r.strategy)}</td><td class="${r.side>0?"up":"down"}">${r.side>0?"COMPRA":"VENTA"}</td><td>${esc((r.effective_codes||[]).join(", ")||"validación")}</td><td>${esc(r.status)}</td><td>${esc(r.exit_reason||"")}</td><td class="num ${cls(r.r)}">${r.r==null?"—":sg(r.r,2)}</td></tr>`).join("")
+    : `<tr><td class="empty">Sin experimentos todavía.</td></tr>`;
 }
 
 function renderProt(){

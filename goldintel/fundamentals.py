@@ -20,6 +20,8 @@ from email.utils import parsedate_to_datetime
 
 from .data import parse_ts
 from .net import FetchError, get, get_json
+from . import goldnews
+from .news import calendar_blackout, classify as news_classify, cluster
 
 FRED_SERIES = [
     # id, nombre, peso, efecto sobre el oro (+1 sube oro si la serie sube), umbral de cambio "significativo"
@@ -29,30 +31,14 @@ FRED_SERIES = [
     ("T10YIE", "Inflación implícita 10 años (%)", 0.15, +1, 0.10),
 ]
 
-NEWS_FEEDS = [
-    ("Fed", "https://www.federalreserve.gov/feeds/press_all.xml"),
-    ("Google News · oro", "https://news.google.com/rss/search?q=gold+price+OR+XAUUSD&hl=en-US&gl=US&ceid=US:en"),
-    ("Google News · Fed/dólar", "https://news.google.com/rss/search?q=Federal+Reserve+OR+%22US+dollar%22+OR+treasury+yields&hl=en-US&gl=US&ceid=US:en"),
-    ("Google News · geopolítica", "https://news.google.com/rss/search?q=geopolitical+OR+sanctions+OR+war+OR+tariffs&hl=en-US&gl=US&ceid=US:en"),
-]
+# v0.4.1: sólo fuentes oficiales y financieras especializadas, con consultas específicas sobre oro
+# (ver goldnews.py). Se eliminaron las búsquedas generales ("war", "sanctions"…) que traían
+# videojuegos, cine o deportes.
+NEWS_SOURCES = goldnews.SOURCES
 
 CALENDAR_URL = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
 
-TAGS = {
-    "Fed / tasas": ["fed", "fomc", "powell", "rate cut", "rate hike", "interest rate", "treasury", "yield", "tasas"],
-    "Inflación": ["cpi", "inflation", "pce", "ppi", "inflación"],
-    "Empleo": ["payroll", "nonfarm", "jobs report", "unemployment", "jobless", "empleo"],
-    "Dólar": ["dollar", "dxy", "greenback", "dólar"],
-    "Geopolítica": ["war", "attack", "missile", "sanction", "conflict", "invasion", "tariff", "ceasefire",
-                    "geopolit", "guerra", "sanciones", "aranceles"],
-    "Bancos centrales / ETF": ["central bank", "pboc", "gold reserves", "etf inflows", "etf outflows"],
-}
-HIGH_IMPACT = ["fomc", "rate decision", "rate cut", "rate hike", "cpi", "nonfarm", "payrolls", "war", "invasion",
-               "missile", "attack", "default", "emergency"]
-BULLISH = ["rate cut", "dovish", "escalat", "safe haven", "safe-haven", "sanction", "war", "attack", "weaker dollar",
-           "dollar falls", "record high", "central bank buying", "etf inflows"]
-BEARISH = ["rate hike", "hawkish", "ceasefire", "peace deal", "stronger dollar", "dollar rises", "yields rise",
-           "yields jump", "etf outflows", "profit-taking"]
+# Clasificación de titulares y ventanas de calendario: ver news.py (v0.4).
 
 
 @dataclass
@@ -64,25 +50,22 @@ class FundamentalSnapshot:
     bias_text: str = "Sin datos macro (configura FRED_API_KEY)"
     news: list = field(default_factory=list)
     news_tone: float = 0.0
+    news_sources: list = field(default_factory=list)
     news_ok: bool = False
     events: list = field(default_factory=list)
     calendar_ok: bool = False
     errors: list = field(default_factory=list)
 
-    def blackout(self, now: int, minutes: int = 30) -> tuple[bool, str]:
-        for ev in self.events:
-            if ev.get("impact") == "High" and ev.get("country") == "USD":
-                if abs(ev["ts"] - now) <= minutes * 60:
-                    return True, f"{ev['title']} ({time.strftime('%H:%M', time.gmtime(ev['ts']))} UTC)"
-        recent_hi = [n for n in self.news if n.get("impact") == "alto" and now - n.get("ts", 0) <= 3600]
-        if len(recent_hi) >= 3:
-            return True, f"{len(recent_hi)} titulares de alto impacto en la última hora"
-        return False, ""
+    def blackout(self, now: int, minutes: int = 30, style: str = "intraday") -> tuple[bool, str]:
+        """Bloqueo SÓLO por eventos del calendario (ventana según el tipo de evento y el estilo de la
+        estrategia). Los titulares no bloquean (v0.4). `minutes` se conserva por compatibilidad."""
+        return calendar_blackout(self.events, now, style)
 
     def to_dict(self, now: int | None = None, minutes: int = 30) -> dict:
         d = dict(self.__dict__)
         if now is not None:
             d["blackout"], d["blackout_reason"] = self.blackout(now, minutes)
+            d["blackout_swing"], d["blackout_swing_reason"] = self.blackout(now, minutes, "swing")
         return d
 
 
@@ -137,11 +120,9 @@ def _clean(s: str | None) -> str:
 
 
 def classify(title: str) -> tuple[list[str], str, int]:
-    t = title.lower()
-    tags = [k for k, words in TAGS.items() if any(w in t for w in words)]
-    impact = "alto" if any(w in t for w in HIGH_IMPACT) else ("medio" if tags else "bajo")
-    tone = sum(w in t for w in BULLISH) - sum(w in t for w in BEARISH)
-    return tags, impact, (1 if tone > 0 else -1 if tone < 0 else 0)
+    """Compatibilidad: (etiquetas, impacto, tono) del clasificador v0.4 (news.py)."""
+    c = news_classify(title)
+    return c["tags"], c["impact"], c["tone"]
 
 
 def parse_rss(raw: bytes, source: str) -> list[dict]:
@@ -159,27 +140,16 @@ def parse_rss(raw: bytes, source: str) -> list[dict]:
             ts = int(parsedate_to_datetime(pub).timestamp()) if pub else 0
         except (TypeError, ValueError):
             ts = 0
-        tags, impact, tone = classify(title)
+        c = news_classify(title)
         out.append({"title": title[:240], "link": link if link.startswith("http") else "", "source": source,
-                    "ts": ts, "tags": tags, "impact": impact, "tone": tone})
+                    "ts": ts, "tags": c["tags"], "impact": c["impact"], "tone": c["tone"],
+                    "relevance": c["relevance"]})
     return out
 
 
-def fetch_news(feeds=NEWS_FEEDS, fetch=get, max_age_h: int = 48) -> list[dict]:
-    items, now = [], time.time()
-    for name, url in feeds:
-        try:
-            items += parse_rss(fetch(url), name)
-        except Exception:
-            continue
-    items = [n for n in items if not n["ts"] or now - n["ts"] <= max_age_h * 3600]
-    seen, uniq = set(), []
-    for n in sorted(items, key=lambda x: -x["ts"]):
-        k = n["title"][:80].lower()
-        if k not in seen:
-            seen.add(k)
-            uniq.append(n)
-    return uniq[:60]
+def fetch_news(fetch=get, max_age_h: int = 48) -> tuple[list[dict], list[dict]]:
+    """Noticias del oro desde fuentes especializadas, analizadas (v0.4.1). Devuelve (noticias, estado de fuentes)."""
+    return goldnews.fetch_gold_news(fetch, max_age_h=max_age_h)
 
 
 # ------------------------------------------------------------------ Calendario
@@ -215,10 +185,9 @@ def refresh(fred_key: str = "", fetch_json=get_json, fetch_raw=get) -> Fundament
             snap.errors.append(f"FRED: {e}")
             snap.bias_text = "FRED no disponible"
     try:
-        snap.news = fetch_news(fetch=fetch_raw)
-        snap.news_ok = bool(snap.news)
-        tones = [n["tone"] for n in snap.news[:30]]
-        snap.news_tone = round(sum(tones) / len(tones), 2) if tones else 0.0
+        snap.news, snap.news_sources = fetch_news(fetch=fetch_raw)
+        snap.news_ok = any(s.get("ok") for s in snap.news_sources)
+        snap.news_tone = goldnews.tone(snap.news)          # orientativo: no interviene en las decisiones
     except Exception as e:
         snap.errors.append(f"Noticias: {e}")
     try:

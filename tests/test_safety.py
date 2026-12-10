@@ -59,7 +59,8 @@ class TestSafety(unittest.TestCase):
     def test_network_allowlist_has_only_data_hosts(self):
         # Datos + Telegram (sólo avisos). Ningún host de broker.
         self.assertEqual(ALLOWED_HOSTS, {"api.twelvedata.com", "api.stlouisfed.org", "www.federalreserve.gov",
-                                         "news.google.com", "nfs.faireconomy.media", "api.telegram.org"})
+                                         "news.google.com", "nfs.faireconomy.media", "api.telegram.org",
+                                         "www.fxstreet.com", "www.investing.com"})
 
     def test_outbound_requests_are_get_only(self):
         src = open(os.path.join(PKG, "net.py"), encoding="utf-8").read()

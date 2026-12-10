@@ -101,3 +101,37 @@ precio con ≈5 min de demora. El bot en GitHub agrega otros 5–15 min. Por eso
   jornada se decide 30 min antes para que la orden llegue a tiempo. Stop y objetivo se tratan como órdenes que
   esperan en el broker (se ejecutan en su nivel).
 * El panel y el resumen horario muestran la antigüedad de los datos.
+
+## Aprendizaje basado en evidencia (v0.4.0)
+
+**Filtro de noticias (auditado 10/12/2026).** Antes: coincidencias por fragmentos ("war" ⊂ warn/award/software),
+duplicados contados varias veces y bloqueo de TODAS las estrategias (incluidas las sombra) con 3 titulares/hora.
+Ahora (`news.py`): palabras completas, relevancia para el oro por categorías, agrupación de duplicados
+(Jaccard ≥ 0,5 en 12 h), y **los titulares nunca bloquean**. Bloquean sólo:
+* calendario USD de alto impacto: Fed −30/+60 min (también swing); IPC/empleo/PCE/PIB/PPI −15/+30;
+  otros −10/+20 (sólo corto plazo);
+* shocks de precio: volatilidad M5 > 3× su media, vela > 4× ATR o salto > 3× ATR.
+Las cuentas experimentales (sombra) no se bloquean por noticias, pero sí por calidad de datos.
+
+**Seguimiento de rechazos (`experiments.py`).** Contabilidad separada que simula cada oportunidad rechazada por la
+cuenta fraccional: entrada con el primer precio posterior a la decisión, mismos costos y salidas, R neto,
+máximos a favor/en contra. No se simulan rechazos por datos/mercado (no podían ocurrir); un hueco de datos
+interrumpe el experimento. Nunca toca las cuentas.
+
+**Evaluación (`evaluation.py`).** Por regla, sobre "bloqueos únicos": media de R, IC95 por bootstrap por días
+(2000, semilla fija), corrección de Holm, n mínimo 150. Veredictos: protege / posible exceso / sin evidencia.
+Propuestas sólo para filtros, con confirmación en un período posterior, y **nunca se aplican automáticamente**.
+Las reglas de riesgo jamás se proponen para relajar. Informe semanal por Telegram y pestaña "Aprendizaje".
+Cada motivo de rechazo tiene un código (`RULES` en risk.py) con su categoría: riesgo, datos, filtro, validación.
+
+## Noticias del oro desde el origen (v0.4.1)
+Antes se buscaban titulares generales ("war", "sanctions"…) en Google News desde cualquier medio.
+Ahora (`goldnews.py`) sólo se consultan: Reserva Federal (oficial, sólo política monetaria),
+FXStreet e Investing.com materias primas (especializadas) y Google News con consultas específicas
+sobre oro, Fed, rendimientos, dólar, bancos centrales/ETF y refugio, aceptando únicamente medios
+financieros de una lista (se verifica el dominio real del medio). Se descartan entretenimiento,
+videojuegos, deportes y notas sin canal hacia el precio del oro.
+Cada noticia trae: relevancia, posible impacto (alcista/bajista/neutral/incierta), magnitud,
+horizonte, confianza, tipo (comunicado oficial / noticia / movimiento ya ocurrido / opinión),
+el HECHO con su grado de confirmación y la INTERPRETACIÓN automática, rotulada como posibilidad.
+Las noticias sólo informan: no abren, cierran ni bloquean operaciones.
