@@ -87,3 +87,6 @@ Las combinaciones (cartera) sólo se arman con familias que pasen el walk-forwar
   demora). El bot real nunca tomaría esas operaciones, así que se agregan. Consecuencia honesta: el período de reserva
   ya fue visto una vez más; ningún resultado de este laboratorio basta por sí solo para operar: la prueba decisiva es
   el funcionamiento en vivo (cuentas sombra). La primera corrida queda publicada en el historial de la rama.
+- 11/12/2026, misma revisión: las estrategias diarias decidían en el cambio de día (22 h UTC), justo cuando el spread es
+  4 veces mayor, y la protección de spread del bot las rechazaba siempre. Ahora deciden a las 23:30 UTC con el día ya
+  cerrado (sin información futura). Es una corrección de horario de ejecución, no de parámetros.

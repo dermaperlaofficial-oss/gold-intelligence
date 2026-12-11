@@ -6,7 +6,7 @@ const H = 12;                                    // velas M5 por hora
 const HTF = { M5: 'H1', M15: 'H4', H1: 'D1', H4: 'D1' };
 const fin = (...v) => v.every(Number.isFinite);
 const atrRatio = f => { const a = atr(f, 14); const key = 'atrr'; return f.cache[key] ??= (() => { const s = new Float64Array(f.n).fill(NaN), al = 2 / 101; let m = NaN, cnt = 0, acc = 0; for (let i = 0; i < f.n; i++) { if (!Number.isFinite(a[i])) continue; if (cnt < 100) { acc += a[i]; cnt++; if (cnt === 100) m = acc / 100; continue; } m = m + al * (a[i] - m); s[i] = a[i] / m; } return s; })(); };
-const each = (f, fn) => { const out = []; for (let k = 1; k < f.n; k++) { const i = f.firstIdx[k]; if (i < 0) continue; const s = fn(k, i); if (s) { s.i = i; out.push(s); } } return out; };
+const each = (f, fn) => { const out = []; for (let k = 1; k < f.n; k++) { const i = f.firstIdx[k]; if (i < 0) continue; const s = fn(k, i); if (s) { s.i ??= i; out.push(s); } } return out; };
 const inWin = (ts, w) => !w || (hourUTC(ts) >= w[0] && hourUTC(ts) < w[1]);
 const closeT = (f, k) => f.ts[k] + f.sec;
 
@@ -121,10 +121,13 @@ function SEAS(F, o) {
 // Diarias: señales al cierre de cada día, con salida por cambio de señal (evaluada en cada vela M5 con el último día cerrado).
 function dailyRule(F, sideAt, o) {
   const Dd = F.D1, ad = atr(Dd, 20), D = F.M5;
-  return each(Dd, (k, i) => {
+  return each(Dd, (k, i0) => {
+    // se decide a las 23:30 UTC (pasado el cambio de día, cuando el spread vuelve a lo normal); sigue siendo causal
+    let i = i0; while (i < D.n - 1 && hourUTC(D.ts[i] + 300) >= 21 && hourUTC(D.ts[i] + 300) < 23.5) i++;
+    if (Dd.avail[i] !== k) return null;
     const side = sideAt(k); if (!side || !Number.isFinite(ad[k])) return null;
     const c = Dd.c[k];
-    return { side, stop: c - side * o.stopAtr * ad[k], tp: null, hold: 400 * 24 * H, exitFn: j => { const kj = Dd.avail[j]; return kj > k && o.exitSide(kj, side); } };
+    return { i, side, stop: c - side * o.stopAtr * ad[k], tp: null, hold: 400 * 24 * H, exitFn: j => { const kj = Dd.avail[j]; return kj > k && o.exitSide(kj, side); } };
   });
 }
 function TS(F, o) {
