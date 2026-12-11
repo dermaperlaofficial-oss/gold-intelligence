@@ -1,0 +1,50 @@
+name: Laboratorio histórico (simulación)
+# Backtesting de investigación con los datos reales YA guardados y cifrados (rama "datos"): 0 créditos de Twelve Data.
+# No toca el bot activo (Google Apps Script). Publica sólo estadísticas agregadas en la rama "laboratorio".
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: laboratorio
+  cancel-in-progress: false
+jobs:
+  laboratorio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PANEL_KEY: ${{ secrets.PANEL_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Instalar dependencias del servidor (versión fijada)
+        run: pip install --no-cache-dir -r requirements-servidor.txt
+      - name: Pruebas del laboratorio (causalidad, costos, paseo aleatorio)
+        run: node lab/test.mjs
+      - name: Abrir datos reales cifrados (sin red de mercado, 0 créditos)
+        run: |
+          mkdir -p data out
+          git fetch -q --depth=1 origin datos
+          git show origin/datos:m5.json.enc > data/m5.json.enc
+          python -m goldintel abrir data/m5.json.enc data/m5.json
+      - name: Correr el laboratorio
+        env:
+          LAB_HOLDOUT: "2026-06-12T00:00:00Z"
+        run: node lab/run.mjs data/m5.json out
+      - name: Publicar informe agregado (sin precios ni claves)
+        run: |
+          mkdir -p /tmp/lab && cp out/laboratorio.json out/laboratorio.md out/resumen.txt lab/PROTOCOLO.md /tmp/lab/ && cd /tmp/lab
+          git init -q -b laboratorio && git config user.name "gold-intelligence-bot" && git config user.email "gold-intelligence-bot@users.noreply.github.com"
+          git add . && git commit -q -m "laboratorio $(date -u +%FT%TZ)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" laboratorio
+      - name: Avisar por Telegram
+        if: ${{ env.TELEGRAM_BOT_TOKEN != '' }}
+        run: |
+          node -e 'const t=require("fs").readFileSync("out/resumen.txt","utf8");fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:process.env.TELEGRAM_CHAT_ID,text:t})}).then(r=>console.log("Telegram",r.status))'
