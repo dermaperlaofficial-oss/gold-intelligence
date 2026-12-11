@@ -81,3 +81,9 @@ Las combinaciones (cartera) sólo se arman con familias que pasen el walk-forwar
   Sharpe deflactado se estima de forma robusta (1,4826 × desviación absoluta mediana) en lugar de la desviación estándar.
   Motivo: en la prueba de potencia, las variantes de microoperaciones con pérdidas enormes inflaban la varianza y el
   Sharpe deflactado rechazaba incluso ventajas verdaderas. No cambia ningún otro criterio.
+- 11/12/2026, DESPUÉS de una primera corrida sobre datos reales: **corrección del modelo de ejecución**. El laboratorio no
+  aplicaba los filtros de protección del bot activo (spread ≤ 2× el normal, costos ≤ 30 % de la pérdida máxima,
+  beneficio/riesgo neto ≥ 1,2). Se detectó al ver resultados en R imposibles (entradas con el stop casi pegado por la
+  demora). El bot real nunca tomaría esas operaciones, así que se agregan. Consecuencia honesta: el período de reserva
+  ya fue visto una vez más; ningún resultado de este laboratorio basta por sí solo para operar: la prueba decisiva es
+  el funcionamiento en vivo (cuentas sombra). La primera corrida queda publicada en el historial de la rama.

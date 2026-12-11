@@ -22,7 +22,8 @@ export function runLab(D, { holdoutStart = null, log = () => {} } = {}) {
     v.bot = execute(D, sig, { delay: 1 });
     v.stress = execute(D, sig, { delay: 2, costMult: 1.5 });
     v.ea = execute(D, sig, { delay: 0 });
-    v.gross = execute(D, sig, { delay: 1, costMult: 0 });
+    v.gross = execute(D, sig, { delay: 1, costMult: 0, protect: false });
+    v.rej = { SPREAD: 0, COSTS: 0, RR: 0 }; execute(D, sig, { delay: 1, rej: v.rej });
   }
   log(`ejecución: ${((Date.now() - T0) / 1000).toFixed(1)} s`);
   const inR = (tr, a, b) => tr.filter(t => t.ts >= a && t.ts < b);
@@ -101,7 +102,8 @@ export function runLab(D, { holdoutStart = null, log = () => {} } = {}) {
   // 8) frecuencia y costos: cuánto se comen los costos según la temporalidad
   const costRows = fams.map(fam => {
     const vs = V.filter(v => v.fam === fam), g = vs.flatMap(v => inR(v.gross, t0, tH)), b = vs.flatMap(v => inR(v.bot, t0, tH)), e = vs.flatMap(v => inR(v.ea, t0, tH));
-    return { fam, name: FAMILY_NAMES[fam], tf: FAMILY_TF[fam], per_day: r4(b.length / vs.length / devDays.length), gross_r: r4(mean(g.map(t => t.r))), net_r: r4(mean(b.map(t => t.r))), ea_r: r4(mean(e.map(t => t.r))) };
+    const rj = vs.reduce((o, v) => { for (const k in v.rej) o[k] += v.rej[k]; return o; }, { SPREAD: 0, COSTS: 0, RR: 0 }), sigs = vs.reduce((s, v) => s + v.signals, 0);
+    return { fam, name: FAMILY_NAMES[fam], tf: FAMILY_TF[fam], signals: sigs, rejected: rj, per_day: r4(b.length / vs.length / devDays.length), gross_r: r4(mean(g.map(t => t.r))), net_r: r4(mean(b.map(t => t.r))), ea_r: r4(mean(e.map(t => t.r))) };
   }).sort((a, b) => b.per_day - a.per_day);
   // 9) resumen de todas las variantes en desarrollo (para transparencia)
   const devTable = V.map((v, k) => ({ key: v.key, fam: v.fam, label: v.label, ...pickS(summary(inR(v.bot, t0, tH), t0, tH)), sharpe_d: r4(srs[k]) })).sort((a, b) => b.lcb_r - a.lcb_r);
@@ -159,8 +161,8 @@ export function toMarkdown(R) {
   else { L.push('| variante | ops | exp R | PF | DD R | p Holm | estrés exp R | Sharpe deflactado | resultado |', '|---|--:|--:|--:|--:|--:|--:|--:|---|'); for (const c of R.candidates) L.push(`| ${c.key} ${c.label} | ${c.holdout.n} | ${fmt(c.holdout.exp_r, 3)} | ${fmt(c.holdout.pf)} | ${fmt(c.holdout.dd_r, 1)} | ${fmt(c.p_holm, 3)} | ${fmt(c.stress.exp_r, 3)} | ${fmt(c.dsr)} | ${c.validated ? 'VALIDADA' : 'no: ' + c.why.join('; ')} |`); }
   if (R.portfolio) L.push('', `Cartera (${R.portfolio.members.join(', ')}, riesgo repartido) en reserva: ${R.portfolio.holdout.n} ops, ${fmt(R.portfolio.holdout.exp_r, 3)} R por operación, PF ${fmt(R.portfolio.holdout.pf)}.`);
   L.push('', `**Validadas: ${R.validated.length ? R.validated.join(', ') : 'ninguna'}.**`, '');
-  L.push('## Frecuencia y costos (desarrollo, promedio de todas las variantes)', '', '| familia | temporalidad | ops/día por variante | R bruto | R neto (bot) | R neto (ejecución inmediata) |', '|---|---|--:|--:|--:|--:|');
-  for (const c of R.costs) L.push(`| ${c.name} | ${c.tf} | ${fmt(c.per_day)} | ${fmt(c.gross_r, 3)} | ${fmt(c.net_r, 3)} | ${fmt(c.ea_r, 3)} |`);
+  L.push('## Frecuencia y costos (desarrollo, promedio de todas las variantes)', '', '| familia | temporalidad | ops/día por variante | R bruto | R neto (bot) | R neto (ejecución inmediata) | señales | rechazadas por protecciones (spread / costos / beneficio-riesgo) |', '|---|---|--:|--:|--:|--:|--:|---|');
+  for (const c of R.costs) L.push(`| ${c.name} | ${c.tf} | ${fmt(c.per_day)} | ${fmt(c.gross_r, 3)} | ${fmt(c.net_r, 3)} | ${fmt(c.ea_r, 3)} | ${c.signals} | ${c.rejected.SPREAD} / ${c.rejected.COSTS} / ${c.rejected.RR} |`);
   L.push('', '## Capital y metas', '', `Metas: ARS 100.000/día ≈ USD ${fmt(R.fx.goals_usd[0])} y ARS 333.333/día ≈ USD ${fmt(R.fx.goals_usd[1])} (ARS ${R.fx.ars_per_usd} por USD, ${R.fx.source}).`, '');
   for (const c of R.capital) {
     L.push(`### ${c.name}`, ''); if (c.note) { L.push(c.note, ''); continue; }

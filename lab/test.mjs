@@ -41,10 +41,12 @@ export function synth({ days = 700, seed = 1, drift = 0, start = Date.UTC(2025, 
 {
   const t0 = Date.UTC(2025, 2, 3, 10) / 1000, rows = [];
   for (let k = 0; k < 400; k++) rows.push([t0 + k * 300, 3000, 3000, 3000, 3000]);
-  const D = fromRows(rows), tr = execute(D, [{ i: 0, side: 1, stop: 2990, tp: 3010, hold: 24 }], { delay: 1 })[0];
+  const D = fromRows(rows), tr = execute(D, [{ i: 0, side: 1, stop: 2990, tp: 3010, hold: 24 }], { delay: 1, protect: false })[0];
   const sp = spreadAt(3000, D.ts[2]), want = -(sp / 2 + 0.25 * sp + 0.05) - (sp / 2 + 0.25 * sp + 0.05) - COMMISSION_OZ;
   ok(tr && Math.abs(tr.pnlOz - want) < 1e-9 && tr.why === 'tiempo', `costos por onza: ${tr && tr.pnlOz} vs ${want}`);
-  const tr2 = execute(D, [{ i: 0, side: 1, stop: 2990, tp: 3010, hold: 400 * 12 }], { delay: 1 })[0];
+  const tr2 = execute(D, [{ i: 0, side: 1, stop: 2990, tp: 3010, hold: 400 * 12 }], { delay: 1, protect: false })[0];
+  const rej = { SPREAD: 0, COSTS: 0, RR: 0 }; execute(D, [{ i: 0, side: 1, stop: 2999, tp: 3010, hold: 24 }, { i: 50, side: 1, stop: 2990, tp: 3005, hold: 24 }], { delay: 1, rej });
+  ok(rej.COSTS === 1 && rej.RR === 1, `protecciones del bot: costos ${rej.COSTS}, beneficio/riesgo ${rej.RR}`);
   ok(tr2 && tr2.swaps > 0, 'swap cobrado al pasar el cambio de día');
   // tamaño: USD 100 al 0,25 % = USD 0,25 de riesgo; con stop de USD 10/oz entra 0,02 oz en cuenta fraccional y nada en estándar
   const fake = [{ ts: 1, xts: 2, entry: 3000, riskOz: 10, pnlOz: 5 }];

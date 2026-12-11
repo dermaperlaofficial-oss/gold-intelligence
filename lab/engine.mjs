@@ -165,6 +165,13 @@ export function execute(D, signals, opts = {}) {
     const riskOz = (entry - s.stop) * side;
     if (!(riskOz > 0)) continue;                                            // el precio ya pasó el stop
     if (s.tp != null && (s.tp - entry) * side <= 0) continue;               // ya pasó el objetivo
+    if (opts.protect !== false) {                                           // mismas protecciones que el bot activo
+      const base = Math.max(0.20, 0.00008 * D.o[e]) * cm, exitCost = sp / 2 + (0.5 * sp + 0.10) * cm, cost = (entry - D.o[e]) * side + exitCost + COMMISSION_OZ * cm;
+      const loss = riskOz + exitCost + COMMISSION_OZ * cm;
+      if (sp > 2 * base + 1e-12) { if (opts.rej) opts.rej.SPREAD++; continue; }                  // spread ampliado
+      if (cost / loss > 0.30) { if (opts.rej) opts.rej.COSTS++; continue; }                      // costos > 30 % de la pérdida máxima
+      if (s.tp != null && ((s.tp - entry) * side - sp / 2 - COMMISSION_OZ * cm) / loss < 1.2) { if (opts.rej) opts.rej.RR++; continue; }   // beneficio/riesgo neto < 1,2
+    }
     let x = -1, px = 0, why = '', swaps = 0, pendingExit = -1;
     let lastDay = dayKey(D.ts[e]);
     const maxJ = Math.min(D.n - 1, e + s.hold - 1);
