@@ -39,3 +39,13 @@ Una traducción fiel del bot en Python (v0.4.2) a JavaScript, verificada contra 
 * Twelve Data no se reintenta dentro del ciclo: si falla, el ciclo no abre operaciones y el siguiente reintenta.
 * La huella del origen de las velas se calcula sobre la respuesta original de Twelve Data.
 * El panel no necesita PANEL_KEY: lo protege tu cuenta de Google.
+
+## Resultado de la investigación con datos reales (11/12/2026)
+
+- 175.000 velas M5 reales (ene-2025 → dic-2026), 65 variantes, reserva de 182 días usada una sola vez.
+- **Ninguna estrategia superó la validación rigurosa** → la cuenta principal no opera.
+- Mejor candidata: RU30 (ruptura de 40 velas H1 a favor de D1, objetivo 2,5R): +0,35R en entrenamiento y +0,14R en reserva, pero sin significancia estadística.
+- 6 candidatas corren como **cuentas sombra** (simulación, sin tocar la principal): RU30, RE18, RU28, RU29, RU34, swing.
+- **Promoción en vivo**: una candidata pasa a la cuenta principal sólo si con datos NUEVOS logra ≥40 operaciones, ≥0,05R, PF ≥1,15, DD ≤12R y p corregido (Holm) <0,05. Mismas protecciones de riesgo (0,25 % por operación).
+- Tamaño: con lote mínimo de 1 oz el 100 % de las señales se rechazan con riesgo 0,25 %; con 0,1 oz (por defecto, MIN_LOT=0.001) se ejecutan la mayoría.
+- Simultáneas vs individual: repartir el riesgo entre 3 estrategias no mejoró de forma significativa; se mantiene 1 posición en la principal.

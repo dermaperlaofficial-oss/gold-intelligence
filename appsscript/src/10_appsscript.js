@@ -47,6 +47,10 @@ function query_(params) { return Object.keys(params).map(function (k) { return e
 // ---------------------------------------------------------------- configuración
 function config_() {
   var p = props_().getProperties();
+  // Cuenta compatible con broker: 0,1 oz (lote 0,001). Existen contratos micro de 0,1 oz (p. ej. CMC Markets) y de
+  // 0,01 oz (Capital.com, cuentas cent); con 1 oz el riesgo de USD 2,50 no alcanza para casi ningún stop.
+  // El riesgo por operación NO cambia (0,25%). Se puede ajustar con la propiedad MIN_LOT.
+  if (!p.MIN_LOT) p.MIN_LOT = '0.001';
   return settingsFromEnv(p);
 }
 function requireKeys_(s) {
@@ -175,7 +179,7 @@ function ciclo() {
     if (!marketOpen(now) && now - last < 3300) return 'mercado cerrado';     // con el mercado cerrado: un ciclo por hora
     var s = config_(); requireKeys_(s);
     var store = loadStore_(), provider = new TwelveDataGAS(s, store);
-    var res = runCycleOnce(s, store, provider, telegram_(s), nowSec, function (k) { return refreshFundamentals_(k); });
+    var res = runCycleOnce(s, store, provider, telegram_(s), nowSec, function (k) { return refreshFundamentals_(k); }, { release: GI_RELEASE, experiments: true });
     store.put('td_credits', provider.meter.state());
     var bytes = saveStore_(store);
     p.setProperty('ULTIMO_CICLO_OK', String(now));

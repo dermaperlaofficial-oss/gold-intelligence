@@ -16,3 +16,4 @@ node test/parity_stats.mjs /tmp/p_stats.json | tail -1
 node test/parity_cycles.mjs /tmp/p_cycles.json | tail -3
 node test/parity_cycles.mjs /tmp/p_cycles_active.json scalping | tail -3
 node test/gas_adapter.test.mjs /tmp/p_cycles.json | tail -1
+node test/promotion.test.mjs

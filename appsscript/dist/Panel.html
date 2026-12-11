@@ -128,6 +128,7 @@ ul.reasons{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:13px}
     <button data-s="operaciones">Operaciones</button>
     <button data-s="decisiones">Decisiones</button>
     <button data-s="estrategias">Estrategias</button>
+    <button data-s="experimentos">Experimentos</button>
     <button data-s="aprendizaje">Aprendizaje</button>
     <button data-s="protecciones">Protecciones</button>
   </nav>
@@ -208,6 +209,13 @@ ul.reasons{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:13px}
 
   <section id="s-estrategias">
     <div class="card"><h2>Comparación de estrategias (validación fuera de muestra, neta de costos)</h2><div id="strats"></div></div>
+  </section>
+
+  <section id="s-experimentos">
+    <div class="card" style="margin-bottom:12px"><h2>Resultado neto por estrategia (simulación experimental)</h2><div id="expNote" class="sub" style="margin-bottom:8px"></div><div class="tbl"><table id="expRows"></table></div></div>
+    <div class="card" style="margin-bottom:12px"><h2>Abiertas ahora</h2><div class="tbl"><table id="expOpen"></table></div></div>
+    <div class="card" style="margin-bottom:12px"><h2>Cerradas</h2><div class="tbl"><table id="expClosed"></table></div></div>
+    <div class="card"><h2>Investigación histórica (datos reales)</h2><div id="research"></div></div>
   </section>
 
   <section id="s-aprendizaje">
@@ -356,7 +364,7 @@ function render(){
   // gráfico
   $("tfs").innerHTML = Object.keys(s.charts).map(t=>`<button data-t="${t}" class="${t===tf?"on":""}">${t}</button>`).join("");
   $("tfs").querySelectorAll("button").forEach(b=>b.onclick=()=>{tf=b.dataset.t; $("tfs").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); drawChart();});
-  renderAnalysis(); renderNews(); renderTrades(); renderDecisions(); renderStrats(); renderProt(); renderLearning();
+  renderAnalysis(); renderNews(); renderTrades(); renderDecisions(); renderStrats(); renderProt(); renderLearning(); renderExperiments();
   $("foot").textContent = `v${s.version} · actualizado ${dtf(s.generated_at)} · Ninguna cifra es una promesa de ganancia.`;
   const age = Math.round((Date.now()/1000 - s.generated_at)/60);
   $("stale").style.display = (s.mode==="paper" && age > 20) ? "block" : "none";
@@ -463,6 +471,32 @@ function renderLearning(){
   $("learnRecent").innerHTML = rec.length ? `<tr><th>Decisión</th><th>Estrategia</th><th>Lado</th><th>Bloqueada por</th><th>Estado</th><th>Salida</th><th>R</th></tr>` +
     rec.map(r=>`<tr><td>${dt(r.decided_at)}</td><td>${esc(r.strategy)}</td><td class="${r.side>0?"up":"down"}">${r.side>0?"COMPRA":"VENTA"}</td><td>${esc((r.effective_codes||[]).join(", ")||"validación")}</td><td>${esc(r.status)}</td><td>${esc(r.exit_reason||"")}</td><td class="num ${cls(r.r)}">${r.r==null?"—":sg(r.r,2)}</td></tr>`).join("")
     : `<tr><td class="empty">Sin experimentos todavía.</td></tr>`;
+}
+
+function renderExperiments(){
+  const E = S.experiments, R = S.research;
+  if (!E){ $("expNote").textContent = "Esta versión del bot no informa experimentos detallados (disponible en la versión de Google Apps Script)."; ["expRows","expOpen","expClosed"].forEach(id=>$(id).innerHTML=""); }
+  else {
+    const T = E.totals || {};
+    $("expNote").textContent = `${E.note} Totales: sombras ${T.sombra?.closed||0} cerradas (${sg(T.sombra?.net_usd||0,2)} USD) · rechazos seguidos ${T.rechazos?.closed||0} cerrados (${sg(T.rechazos?.net_usd||0,2)} USD).`;
+    const rows = (E.rows||[]).slice().sort((a,b)=>(b.closed-a.closed)||((b.net_usd||0)-(a.net_usd||0)));
+    $("expRows").innerHTML = rows.length ? `<tr><th>Fuente</th><th>Estrategia</th><th>Abiertas</th><th>Cerradas</th><th>Ganadas</th><th>Perdidas</th><th>Neto USD</th><th>Media R</th><th>PF</th></tr>` +
+      rows.map(r=>`<tr><td>${esc(r.source)}</td><td>${esc(r.label)}</td><td class="num">${r.open}</td><td class="num">${r.closed}</td><td class="num">${r.wins}</td><td class="num">${r.losses}</td><td class="num ${cls(r.net_usd)}">${sg(r.net_usd||0,2)}</td><td class="num ${cls(r.mean_r)}">${r.mean_r==null?"—":sg(r.mean_r,2)}</td><td class="num">${r.pf==null?"—":nf(r.pf,2)}</td></tr>`).join("")
+      : `<tr><td class="empty">Todavía no hay experimentos.</td></tr>`;
+    const side = s => `<span class="${s>0?"up":"down"}">${s>0?"COMPRA":"VENTA"}</span>`;
+    $("expOpen").innerHTML = (E.open||[]).length ? `<tr><th>Fuente</th><th>Estrategia</th><th>Lado</th><th>Entrada</th><th>Precio</th><th>Stop</th><th>Objetivo</th></tr>` +
+      E.open.map(o=>`<tr><td>${esc(o.source)}</td><td>${esc(o.key)}</td><td>${side(o.side)}</td><td>${dt(o.entry_ts)}</td><td class="num">${nf(o.entry_price)}</td><td class="num">${nf(o.stop)}</td><td class="num">${nf(o.target)}</td></tr>`).join("")
+      : `<tr><td class="empty">No hay operaciones experimentales abiertas.</td></tr>`;
+    $("expClosed").innerHTML = (E.closed||[]).length ? `<tr><th>Fuente</th><th>Estrategia</th><th>Lado</th><th>Entrada</th><th>Salida</th><th>Motivo</th><th>Neto USD</th><th>R</th></tr>` +
+      E.closed.map(t=>`<tr><td>${esc(t.source)}</td><td>${esc(t.key)}</td><td>${side(t.side)}</td><td>${dt(t.entry_ts)} · ${nf(t.entry_price)}</td><td>${dt(t.exit_ts)} · ${nf(t.exit_price)}</td><td>${esc(t.reason)}</td><td class="num ${cls(t.net_usd)}">${sg(t.net_usd,2)}</td><td class="num ${cls(t.r)}">${sg(t.r,2)}</td></tr>`).join("")
+      : `<tr><td class="empty">Todavía no se cerró ninguna operación experimental.</td></tr>`;
+  }
+  if (!R){ $("research").innerHTML = `<div class="sub">Sin investigación histórica cargada en esta versión.</div>`; return; }
+  const ev = R.evidence || [];
+  $("research").innerHTML = `<div class="sub">Datos reales ${esc(R.data?.first)} → ${esc(R.data?.last)} (${nf(R.data?.candles,0)} velas M5; reserva final de ${R.data?.holdout_days} días usada una sola vez). Variantes probadas: ${R.data?.variants||"—"}.</div>` +
+    `<div style="margin-top:8px"><b>Estrategia activa en la cuenta principal:</b> ${R.active?esc(R.active):"ninguna: ninguna variante superó la validación rigurosa, el bot sigue observando y experimentando"}</div>` +
+    (ev.length ? `<div class="tbl" style="margin-top:8px"><table><tr><th>Validada</th><th>Ops reserva</th><th>Media R</th><th>PF</th><th>DD R</th></tr>${ev.map(e=>`<tr><td>${esc(e.key)}</td><td class="num">${e.holdout.n}</td><td class="num">${sg(e.holdout.exp_r,2)}</td><td class="num">${nf(e.holdout.pf,2)}</td><td class="num">${nf(e.holdout.dd_r,1)}</td></tr>`).join("")}</table></div>` : "") +
+    `<div class="sub" style="margin-top:8px">Candidatas en cuentas sombra: ${(R.shadows||[]).map(esc).join(", ")||"—"}. ${R.report?esc(R.report):""}</div>`;
 }
 
 function renderProt(){

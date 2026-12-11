@@ -1,0 +1,3783 @@
+{
+ "version": "0.4.2-js",
+ "generated_at": 1797010949,
+ "runtime_s": 156,
+ "data": {
+  "candles": 175000,
+  "first": "2025-01-22",
+  "last": "2026-12-11",
+  "kind": "real",
+  "sha256": "5cd38e7a41162508",
+  "train_until": "2026-06-12",
+  "holdout_days": 182
+ },
+ "protocol": {
+  "variants": 65,
+  "train_rule": {
+   "min_n": 60,
+   "min_exp": 0.05,
+   "min_pf": 1.15,
+   "max_dd_r": 15,
+   "min_pos_folds": 3
+  },
+  "holdout_rule": {
+   "min_n": 25,
+   "min_exp": 0.05,
+   "min_pf": 1.15,
+   "max_dd_r": 12,
+   "alpha": 0.05
+  },
+  "latency_s": 600,
+  "costs": "estimados (spread 0,30; comisión 7/lote; deslizamientos 0,10/0,25/0,10; swap)",
+  "stress": "costos ×1,5 y demora ×2 en la reserva"
+ },
+ "train": [
+  {
+   "key": "RU30",
+   "label": "Ruptura 40 velas H1 a favor de D1 · 2.5R · todo el día",
+   "family": "ruptura",
+   "tf": "H1",
+   "pass": true,
+   "fails": [],
+   "p_holm": 0.585,
+   "folds": [
+    {
+     "n": 15,
+     "exp_r": 0.2001
+    },
+    {
+     "n": 38,
+     "exp_r": 0.1626
+    },
+    {
+     "n": 58,
+     "exp_r": 0.524
+    },
+    {
+     "n": 32,
+     "exp_r": 0.3056
+    }
+   ],
+   "n": 143,
+   "win": 41.2587,
+   "exp_r": 0.3451,
+   "lcb_r": 0.2066,
+   "pf": 1.629,
+   "dd_r": 9.3794,
+   "net_usd": 122.6993,
+   "ret_pct": 12.2699,
+   "dd_pct": 2.3037,
+   "p_pos": 0.009,
+   "ci95": [
+    0.0664,
+    0.6288
+   ],
+   "worst_day_usd": -4.6573,
+   "costs_usd": 16.8264,
+   "gross_usd": 139.5257
+  },
+  {
+   "key": "RE18",
+   "label": "Retroceso H4 a EMA20 a favor de D1 · 3R · todo el día",
+   "family": "retroceso",
+   "tf": "H4",
+   "pass": true,
+   "fails": [],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 8,
+     "exp_r": 0.3962
+    },
+    {
+     "n": 19,
+     "exp_r": 0.2264
+    },
+    {
+     "n": 20,
+     "exp_r": 0.1648
+    },
+    {
+     "n": 24,
+     "exp_r": 0.5356
+    }
+   ],
+   "n": 71,
+   "win": 45.0704,
+   "exp_r": 0.3327,
+   "lcb_r": 0.1615,
+   "pf": 1.8057,
+   "dd_r": 8.2058,
+   "net_usd": 58.9063,
+   "ret_pct": 5.8906,
+   "dd_pct": 1.9569,
+   "p_pos": 0.023,
+   "ci95": [
+    0.004,
+    0.6825
+   ],
+   "worst_day_usd": -2.4443,
+   "costs_usd": 4.1772,
+   "gross_usd": 63.0836
+  },
+  {
+   "key": "RU28",
+   "label": "Ruptura 20 velas H1 a favor de D1 · 2.5R · todo el día",
+   "family": "ruptura",
+   "tf": "H1",
+   "pass": true,
+   "fails": [],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 21,
+     "exp_r": 0.1163
+    },
+    {
+     "n": 45,
+     "exp_r": 0.1099
+    },
+    {
+     "n": 75,
+     "exp_r": 0.3501
+    },
+    {
+     "n": 50,
+     "exp_r": 0.1087
+    }
+   ],
+   "n": 191,
+   "win": 38.2199,
+   "exp_r": 0.2046,
+   "lcb_r": 0.0912,
+   "pf": 1.3568,
+   "dd_r": 9.1896,
+   "net_usd": 97.0789,
+   "ret_pct": 9.7079,
+   "dd_pct": 2.1078,
+   "p_pos": 0.041,
+   "ci95": [
+    -0.0243,
+    0.43
+   ],
+   "worst_day_usd": -4.6573,
+   "costs_usd": 21.9636,
+   "gross_usd": 119.0426
+  },
+  {
+   "key": "RU29",
+   "label": "Ruptura 40 velas H1 a favor de D1 · 1.5R · todo el día",
+   "family": "ruptura",
+   "tf": "H1",
+   "pass": false,
+   "fails": [
+    "tramos positivos 2/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 14,
+     "exp_r": -0.0393
+    },
+    {
+     "n": 25,
+     "exp_r": -0.0493
+    },
+    {
+     "n": 62,
+     "exp_r": 0.3772
+    },
+    {
+     "n": 31,
+     "exp_r": 0.1035
+    }
+   ],
+   "n": 132,
+   "win": 42.4242,
+   "exp_r": 0.188,
+   "lcb_r": 0.0721,
+   "pf": 1.3571,
+   "dd_r": 10.696,
+   "net_usd": 61.4468,
+   "ret_pct": 6.1447,
+   "dd_pct": 2.6341,
+   "p_pos": 0.0385,
+   "ci95": [
+    -0.0219,
+    0.3962
+   ],
+   "worst_day_usd": -4.6573,
+   "costs_usd": 14.1794,
+   "gross_usd": 75.6262
+  },
+  {
+   "key": "RU34",
+   "label": "Ruptura 40 velas H1 sin filtro · 2.5R · todo el día",
+   "family": "ruptura",
+   "tf": "H1",
+   "pass": true,
+   "fails": [],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 67,
+     "exp_r": 0.1481
+    },
+    {
+     "n": 72,
+     "exp_r": 0.1778
+    },
+    {
+     "n": 82,
+     "exp_r": 0.2581
+    },
+    {
+     "n": 73,
+     "exp_r": 0.0386
+    }
+   ],
+   "n": 294,
+   "win": 36.3946,
+   "exp_r": 0.1589,
+   "lcb_r": 0.068,
+   "pf": 1.2805,
+   "dd_r": 13.4865,
+   "net_usd": 120.2913,
+   "ret_pct": 12.0291,
+   "dd_pct": 2.804,
+   "p_pos": 0.051,
+   "ci95": [
+    -0.0414,
+    0.3454
+   ],
+   "worst_day_usd": -4.9941,
+   "costs_usd": 34.1803,
+   "gross_usd": 154.4716
+  },
+  {
+   "key": "swing",
+   "label": "Swing H4: retroceso a EMA20 a favor de D1",
+   "family": "original",
+   "tf": "H4",
+   "pass": true,
+   "fails": [],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 8,
+     "exp_r": 0.1804
+    },
+    {
+     "n": 19,
+     "exp_r": 0.1454
+    },
+    {
+     "n": 21,
+     "exp_r": 0.2078
+    },
+    {
+     "n": 25,
+     "exp_r": 0.1956
+    }
+   ],
+   "n": 73,
+   "win": 46.5753,
+   "exp_r": 0.1844,
+   "lcb_r": 0.0501,
+   "pf": 1.4602,
+   "dd_r": 9.1372,
+   "net_usd": 33.6436,
+   "ret_pct": 3.3644,
+   "dd_pct": 2.194,
+   "p_pos": 0.082,
+   "ci95": [
+    -0.0717,
+    0.4378
+   ],
+   "worst_day_usd": -4.6538,
+   "costs_usd": 4.1628,
+   "gross_usd": 37.8064
+  },
+  {
+   "key": "RU33",
+   "label": "Ruptura 40 velas H1 sin filtro · 1.5R · todo el día",
+   "family": "ruptura",
+   "tf": "H1",
+   "pass": false,
+   "fails": [
+    "DD 16.2332R"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 52,
+     "exp_r": 0.0533
+    },
+    {
+     "n": 53,
+     "exp_r": 0.0594
+    },
+    {
+     "n": 84,
+     "exp_r": 0.1917
+    },
+    {
+     "n": 68,
+     "exp_r": 0.0654
+    }
+   ],
+   "n": 257,
+   "win": 38.9105,
+   "exp_r": 0.103,
+   "lcb_r": 0.0192,
+   "pf": 1.1821,
+   "dd_r": 16.2332,
+   "net_usd": 65.6458,
+   "ret_pct": 6.5646,
+   "dd_pct": 3.9505,
+   "p_pos": 0.0995,
+   "ci95": [
+    -0.0482,
+    0.2603
+   ],
+   "worst_day_usd": -4.8764,
+   "costs_usd": 28.4421,
+   "gross_usd": 94.0879
+  },
+  {
+   "key": "RU27",
+   "label": "Ruptura 20 velas H1 a favor de D1 · 1.5R · todo el día",
+   "family": "ruptura",
+   "tf": "H1",
+   "pass": false,
+   "fails": [
+    "tramos positivos 2/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 19,
+     "exp_r": -0.0111
+    },
+    {
+     "n": 29,
+     "exp_r": -0.138
+    },
+    {
+     "n": 74,
+     "exp_r": 0.2728
+    },
+    {
+     "n": 45,
+     "exp_r": 0.0881
+    }
+   ],
+   "n": 167,
+   "win": 40.7186,
+   "exp_r": 0.1194,
+   "lcb_r": 0.0178,
+   "pf": 1.2184,
+   "dd_r": 12.1906,
+   "net_usd": 49.192,
+   "ret_pct": 4.9192,
+   "dd_pct": 3.0054,
+   "p_pos": 0.1295,
+   "ci95": [
+    -0.0803,
+    0.3108
+   ],
+   "worst_day_usd": -4.6573,
+   "costs_usd": 17.7002,
+   "gross_usd": 66.8923
+  },
+  {
+   "key": "RE17",
+   "label": "Retroceso H4 a EMA20 a favor de D1 · 2R · todo el día",
+   "family": "retroceso",
+   "tf": "H4",
+   "pass": true,
+   "fails": [],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 8,
+     "exp_r": 0.1806
+    },
+    {
+     "n": 18,
+     "exp_r": 0.0555
+    },
+    {
+     "n": 21,
+     "exp_r": 0.068
+    },
+    {
+     "n": 24,
+     "exp_r": 0.2426
+    }
+   ],
+   "n": 71,
+   "win": 45.0704,
+   "exp_r": 0.1365,
+   "lcb_r": 0.0029,
+   "pf": 1.332,
+   "dd_r": 8.2058,
+   "net_usd": 24.2609,
+   "ret_pct": 2.4261,
+   "dd_pct": 1.9899,
+   "p_pos": 0.161,
+   "ci95": [
+    -0.1164,
+    0.4067
+   ],
+   "worst_day_usd": -2.4443,
+   "costs_usd": 3.82,
+   "gross_usd": 28.0809
+  },
+  {
+   "key": "RA37",
+   "label": "Ruptura del rango 0–7 UTC en M15 hasta las 12 UTC · 1.5R · stop rango",
+   "family": "rango asiático",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "límite inferior ≤ 0",
+    "tramos positivos 2/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 38,
+     "exp_r": -0.0743
+    },
+    {
+     "n": 44,
+     "exp_r": 0.091
+    },
+    {
+     "n": 32,
+     "exp_r": -0.0235
+    },
+    {
+     "n": 37,
+     "exp_r": 0.2629
+    }
+   ],
+   "n": 151,
+   "win": 50.9934,
+   "exp_r": 0.0673,
+   "lcb_r": -0.0046,
+   "pf": 1.2026,
+   "dd_r": 10.9118,
+   "net_usd": 25.075,
+   "ret_pct": 2.5075,
+   "dd_pct": 2.6615,
+   "p_pos": 0.168,
+   "ci95": [
+    -0.063,
+    0.2028
+   ],
+   "worst_day_usd": -4.9924,
+   "costs_usd": 9.0124,
+   "gross_usd": 34.0873
+  },
+  {
+   "key": "RA43",
+   "label": "Ruptura del rango 0–7 UTC en M15 hasta las 16 UTC · 1.5R · stop rango",
+   "family": "rango asiático",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "expectativa 0.0464",
+    "PF 1.139",
+    "límite inferior ≤ 0",
+    "tramos positivos 2/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 51,
+     "exp_r": -0.0527
+    },
+    {
+     "n": 61,
+     "exp_r": 0.0535
+    },
+    {
+     "n": 52,
+     "exp_r": -0.1196
+    },
+    {
+     "n": 59,
+     "exp_r": 0.271
+    }
+   ],
+   "n": 223,
+   "win": 46.6368,
+   "exp_r": 0.0464,
+   "lcb_r": -0.0123,
+   "pf": 1.139,
+   "dd_r": 12.3618,
+   "net_usd": 25.3282,
+   "ret_pct": 2.5328,
+   "dd_pct": 3.0259,
+   "p_pos": 0.2125,
+   "ci95": [
+    -0.0661,
+    0.1653
+   ],
+   "worst_day_usd": -4.9924,
+   "costs_usd": 13.3332,
+   "gross_usd": 38.6614
+  },
+  {
+   "key": "RU32",
+   "label": "Ruptura 20 velas H1 sin filtro · 2.5R · todo el día",
+   "family": "ruptura",
+   "tf": "H1",
+   "pass": false,
+   "fails": [
+    "PF 1.1183",
+    "límite inferior ≤ 0",
+    "DD 15.4981R"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 96,
+     "exp_r": 0.0868
+    },
+    {
+     "n": 102,
+     "exp_r": 0.0402
+    },
+    {
+     "n": 108,
+     "exp_r": 0.1068
+    },
+    {
+     "n": 102,
+     "exp_r": 0.0124
+    }
+   ],
+   "n": 408,
+   "win": 32.8431,
+   "exp_r": 0.0619,
+   "lcb_r": -0.014,
+   "pf": 1.1183,
+   "dd_r": 15.4981,
+   "net_usd": 73.4632,
+   "ret_pct": 7.3463,
+   "dd_pct": 3.4468,
+   "p_pos": 0.222,
+   "ci95": [
+    -0.0883,
+    0.2196
+   ],
+   "worst_day_usd": -4.9941,
+   "costs_usd": 48.0717,
+   "gross_usd": 121.5349
+  },
+  {
+   "key": "RU31",
+   "label": "Ruptura 20 velas H1 sin filtro · 1.5R · todo el día",
+   "family": "ruptura",
+   "tf": "H1",
+   "pass": false,
+   "fails": [
+    "expectativa 0.0437",
+    "PF 1.084",
+    "límite inferior ≤ 0",
+    "DD 15.5075R"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 75,
+     "exp_r": 0.0724
+    },
+    {
+     "n": 80,
+     "exp_r": -0.0291
+    },
+    {
+     "n": 104,
+     "exp_r": 0.0595
+    },
+    {
+     "n": 93,
+     "exp_r": 0.0654
+    }
+   ],
+   "n": 352,
+   "win": 36.6477,
+   "exp_r": 0.0437,
+   "lcb_r": -0.0276,
+   "pf": 1.084,
+   "dd_r": 15.5075,
+   "net_usd": 42.6034,
+   "ret_pct": 4.2603,
+   "dd_pct": 3.4649,
+   "p_pos": 0.261,
+   "ci95": [
+    -0.0914,
+    0.1809
+   ],
+   "worst_day_usd": -5.1132,
+   "costs_usd": 39.5991,
+   "gross_usd": 82.2025
+  },
+  {
+   "key": "RA45",
+   "label": "Ruptura del rango 0–7 UTC en M15 hasta las 16 UTC · 2R · stop rango",
+   "family": "rango asiático",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "expectativa 0.0128",
+    "PF 1.0348",
+    "límite inferior ≤ 0",
+    "tramos positivos 2/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 67,
+     "exp_r": -0.0762
+    },
+    {
+     "n": 79,
+     "exp_r": 0.0201
+    },
+    {
+     "n": 67,
+     "exp_r": -0.1169
+    },
+    {
+     "n": 66,
+     "exp_r": 0.2258
+    }
+   ],
+   "n": 279,
+   "win": 44.8029,
+   "exp_r": 0.0128,
+   "lcb_r": -0.0412,
+   "pf": 1.0348,
+   "dd_r": 14.4849,
+   "net_usd": 8.1736,
+   "ret_pct": 0.8174,
+   "dd_pct": 3.5928,
+   "p_pos": 0.411,
+   "ci95": [
+    -0.0926,
+    0.121
+   ],
+   "worst_day_usd": -4.9924,
+   "costs_usd": 16.5311,
+   "gross_usd": 24.7047
+  },
+  {
+   "key": "RA39",
+   "label": "Ruptura del rango 0–7 UTC en M15 hasta las 12 UTC · 2R · stop rango",
+   "family": "rango asiático",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "expectativa 0.0082",
+    "PF 1.0205",
+    "límite inferior ≤ 0",
+    "tramos positivos 2/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 51,
+     "exp_r": -0.0953
+    },
+    {
+     "n": 54,
+     "exp_r": 0.0078
+    },
+    {
+     "n": 39,
+     "exp_r": -0.0598
+    },
+    {
+     "n": 40,
+     "exp_r": 0.2071
+    }
+   ],
+   "n": 184,
+   "win": 47.8261,
+   "exp_r": 0.0082,
+   "lcb_r": -0.0595,
+   "pf": 1.0205,
+   "dd_r": 12.3494,
+   "net_usd": 3.3498,
+   "ret_pct": 0.335,
+   "dd_pct": 3.0553,
+   "p_pos": 0.426,
+   "ci95": [
+    -0.1121,
+    0.1405
+   ],
+   "worst_day_usd": -4.9924,
+   "costs_usd": 11.05,
+   "gross_usd": 14.3997
+  },
+  {
+   "key": "RE16",
+   "label": "Retroceso H4 a EMA20 a favor de D1 · 1.5R · todo el día",
+   "family": "retroceso",
+   "tf": "H4",
+   "pass": false,
+   "fails": [
+    "pocas operaciones (50)",
+    "límite inferior ≤ 0",
+    "tramos positivos 2/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 5,
+     "exp_r": -0.2169
+    },
+    {
+     "n": 4,
+     "exp_r": 0.076
+    },
+    {
+     "n": 17,
+     "exp_r": 0.0353
+    },
+    {
+     "n": 24,
+     "exp_r": 0.1755
+    }
+   ],
+   "n": 50,
+   "win": 42,
+   "exp_r": 0.0807,
+   "lcb_r": -0.0639,
+   "pf": 1.2019,
+   "dd_r": 7.6709,
+   "net_usd": 10.0315,
+   "ret_pct": 1.0032,
+   "dd_pct": 1.8739,
+   "p_pos": 0.3035,
+   "ci95": [
+    -0.2178,
+    0.3672
+   ],
+   "worst_day_usd": -2.4057,
+   "costs_usd": 2.2784,
+   "gross_usd": 12.3099
+  },
+  {
+   "key": "RE14",
+   "label": "Retroceso H1 a EMA20 a favor de D1 · 2R · todo el día",
+   "family": "retroceso",
+   "tf": "H1",
+   "pass": false,
+   "fails": [
+    "expectativa -0.0125",
+    "PF 0.9899",
+    "límite inferior ≤ 0",
+    "DD 16.9635R",
+    "tramos positivos 1/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 18,
+     "exp_r": -0.112
+    },
+    {
+     "n": 54,
+     "exp_r": -0.0472
+    },
+    {
+     "n": 64,
+     "exp_r": 0.1061
+    },
+    {
+     "n": 65,
+     "exp_r": -0.0728
+    }
+   ],
+   "n": 201,
+   "win": 36.8159,
+   "exp_r": -0.0125,
+   "lcb_r": -0.1031,
+   "pf": 0.9899,
+   "dd_r": 16.9635,
+   "net_usd": -2.7748,
+   "ret_pct": -0.2775,
+   "dd_pct": 4.1469,
+   "p_pos": 0.56,
+   "ci95": [
+    -0.1805,
+    0.1771
+   ],
+   "worst_day_usd": -4.9388,
+   "costs_usd": 18.2418,
+   "gross_usd": 15.467
+  },
+  {
+   "key": "RE15",
+   "label": "Retroceso H1 a EMA20 a favor de D1 · 3R · todo el día",
+   "family": "retroceso",
+   "tf": "H1",
+   "pass": false,
+   "fails": [
+    "expectativa -0.0262",
+    "PF 0.9667",
+    "límite inferior ≤ 0",
+    "DD 20.4717R",
+    "tramos positivos 1/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 19,
+     "exp_r": -0.2876
+    },
+    {
+     "n": 54,
+     "exp_r": -0.0118
+    },
+    {
+     "n": 62,
+     "exp_r": 0.0677
+    },
+    {
+     "n": 62,
+     "exp_r": -0.0526
+    }
+   ],
+   "n": 197,
+   "win": 35.0254,
+   "exp_r": -0.0262,
+   "lcb_r": -0.1226,
+   "pf": 0.9667,
+   "dd_r": 20.4717,
+   "net_usd": -9.0772,
+   "ret_pct": -0.9077,
+   "dd_pct": 4.9207,
+   "p_pos": 0.6195,
+   "ci95": [
+    -0.2137,
+    0.1764
+   ],
+   "worst_day_usd": -4.9234,
+   "costs_usd": 18.2298,
+   "gross_usd": 9.1526
+  },
+  {
+   "key": "RA46",
+   "label": "Ruptura del rango 0–7 UTC en M15 hasta las 16 UTC · 2R · stop atr",
+   "family": "rango asiático",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "expectativa -0.0372",
+    "PF 0.9462",
+    "límite inferior ≤ 0",
+    "DD 20.0064R",
+    "tramos positivos 2/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 44,
+     "exp_r": 0.0252
+    },
+    {
+     "n": 50,
+     "exp_r": 0.1267
+    },
+    {
+     "n": 46,
+     "exp_r": -0.1283
+    },
+    {
+     "n": 28,
+     "exp_r": -0.2785
+    }
+   ],
+   "n": 168,
+   "win": 26.7857,
+   "exp_r": -0.0372,
+   "lcb_r": -0.1673,
+   "pf": 0.9462,
+   "dd_r": 20.0064,
+   "net_usd": -15.9427,
+   "ret_pct": -1.5943,
+   "dd_pct": 4.8395,
+   "p_pos": 0.6325,
+   "ci95": [
+    -0.2921,
+    0.227
+   ],
+   "worst_day_usd": -4.995,
+   "costs_usd": 43.0633,
+   "gross_usd": 27.1206
+  },
+  {
+   "key": "RA40",
+   "label": "Ruptura del rango 0–7 UTC en M15 hasta las 12 UTC · 2R · stop atr",
+   "family": "rango asiático",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "expectativa -0.0247",
+    "PF 0.9658",
+    "límite inferior ≤ 0",
+    "DD 20.9977R",
+    "tramos positivos 2/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 34,
+     "exp_r": 0.1291
+    },
+    {
+     "n": 36,
+     "exp_r": 0.2948
+    },
+    {
+     "n": 29,
+     "exp_r": -0.2741
+    },
+    {
+     "n": 31,
+     "exp_r": -0.3312
+    }
+   ],
+   "n": 130,
+   "win": 27.6923,
+   "exp_r": -0.0247,
+   "lcb_r": -0.1765,
+   "pf": 0.9658,
+   "dd_r": 20.9977,
+   "net_usd": -8.0262,
+   "ret_pct": -0.8026,
+   "dd_pct": 5.0155,
+   "p_pos": 0.5655,
+   "ci95": [
+    -0.31,
+    0.2993
+   ],
+   "worst_day_usd": -4.9879,
+   "costs_usd": 33.2722,
+   "gross_usd": 25.246
+  },
+  {
+   "key": "RE01",
+   "label": "Retroceso M5 a EMA20 a favor de H1 · 1.5R · 04–14 h BA",
+   "family": "retroceso",
+   "tf": "M5",
+   "pass": false,
+   "fails": [
+    "expectativa -0.0997",
+    "PF 0.8452",
+    "límite inferior ≤ 0",
+    "DD 20.7489R",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 98,
+     "exp_r": -0.0321
+    },
+    {
+     "n": 78,
+     "exp_r": -0.1846
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 176,
+   "win": 35.2273,
+   "exp_r": -0.0997,
+   "lcb_r": -0.1956,
+   "pf": 0.8452,
+   "dd_r": 20.7489,
+   "net_usd": -42.5892,
+   "ret_pct": -4.2589,
+   "dd_pct": 5.0946,
+   "p_pos": 0.8475,
+   "ci95": [
+    -0.2792,
+    0.0834
+   ],
+   "worst_day_usd": -7.0114,
+   "costs_usd": 68.1375,
+   "gross_usd": 25.5483
+  },
+  {
+   "key": "RA44",
+   "label": "Ruptura del rango 0–7 UTC en M15 hasta las 16 UTC · 1.5R · stop atr",
+   "family": "rango asiático",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "expectativa -0.0713",
+    "PF 0.8956",
+    "límite inferior ≤ 0",
+    "DD 20.076R",
+    "tramos positivos 2/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 33,
+     "exp_r": 0.0221
+    },
+    {
+     "n": 42,
+     "exp_r": 0.0092
+    },
+    {
+     "n": 37,
+     "exp_r": -0.1467
+    },
+    {
+     "n": 30,
+     "exp_r": -0.1939
+    }
+   ],
+   "n": 142,
+   "win": 28.8732,
+   "exp_r": -0.0713,
+   "lcb_r": -0.2004,
+   "pf": 0.8956,
+   "dd_r": 20.076,
+   "net_usd": -25.5104,
+   "ret_pct": -2.551,
+   "dd_pct": 4.8859,
+   "p_pos": 0.7075,
+   "ci95": [
+    -0.3165,
+    0.1824
+   ],
+   "worst_day_usd": -4.995,
+   "costs_usd": 36.2605,
+   "gross_usd": 10.7501
+  },
+  {
+   "key": "RU23",
+   "label": "Ruptura 20 velas M15 sin filtro · 1.5R · 04–16 h BA",
+   "family": "ruptura",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "expectativa -0.0307",
+    "PF 0.9521",
+    "límite inferior ≤ 0",
+    "DD 20.0336R",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 67,
+     "exp_r": -0.0307
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 67,
+   "win": 31.3433,
+   "exp_r": -0.0307,
+   "lcb_r": -0.2137,
+   "pf": 0.9521,
+   "dd_r": 20.0336,
+   "net_usd": -5.2248,
+   "ret_pct": -0.5225,
+   "dd_pct": 4.789,
+   "p_pos": 0.5885,
+   "ci95": [
+    -0.4014,
+    0.3261
+   ],
+   "worst_day_usd": -4.9966,
+   "costs_usd": 26.5377,
+   "gross_usd": 21.3129
+  },
+  {
+   "key": "scalping",
+   "label": "Scalping M5: retroceso a EMA20 a favor de H1",
+   "family": "original",
+   "tf": "M5",
+   "pass": false,
+   "fails": [
+    "expectativa -0.1214",
+    "PF 0.813",
+    "límite inferior ≤ 0",
+    "DD 21.3968R",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 95,
+     "exp_r": -0.09
+    },
+    {
+     "n": 65,
+     "exp_r": -0.1672
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 160,
+   "win": 35,
+   "exp_r": -0.1214,
+   "lcb_r": -0.2215,
+   "pf": 0.813,
+   "dd_r": 21.3968,
+   "net_usd": -47.1778,
+   "ret_pct": -4.7178,
+   "dd_pct": 5.1846,
+   "p_pos": 0.89,
+   "ci95": [
+    -0.3147,
+    0.0703
+   ],
+   "worst_day_usd": -6.9134,
+   "costs_usd": 61.5025,
+   "gross_usd": 14.3247
+  },
+  {
+   "key": "RA38",
+   "label": "Ruptura del rango 0–7 UTC en M15 hasta las 12 UTC · 1.5R · stop atr",
+   "family": "rango asiático",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "expectativa -0.0666",
+    "PF 0.9068",
+    "límite inferior ≤ 0",
+    "DD 20.9046R",
+    "tramos positivos 2/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 24,
+     "exp_r": 0.165
+    },
+    {
+     "n": 30,
+     "exp_r": 0.1555
+    },
+    {
+     "n": 24,
+     "exp_r": -0.3479
+    },
+    {
+     "n": 24,
+     "exp_r": -0.2945
+    }
+   ],
+   "n": 102,
+   "win": 28.4314,
+   "exp_r": -0.0666,
+   "lcb_r": -0.2261,
+   "pf": 0.9068,
+   "dd_r": 20.9046,
+   "net_usd": -16.9544,
+   "ret_pct": -1.6954,
+   "dd_pct": 5.0413,
+   "p_pos": 0.6615,
+   "ci95": [
+    -0.3693,
+    0.2509
+   ],
+   "worst_day_usd": -2.4995,
+   "costs_usd": 26.6692,
+   "gross_usd": 9.7148
+  },
+  {
+   "key": "RE03",
+   "label": "Retroceso M5 a EMA20 a favor de H1 · 3R · 04–14 h BA",
+   "family": "retroceso",
+   "tf": "M5",
+   "pass": false,
+   "fails": [
+    "expectativa -0.1295",
+    "PF 0.802",
+    "límite inferior ≤ 0",
+    "DD 22.8201R",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 153,
+     "exp_r": -0.1295
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 153,
+   "win": 34.6405,
+   "exp_r": -0.1295,
+   "lcb_r": -0.2271,
+   "pf": 0.802,
+   "dd_r": 22.8201,
+   "net_usd": -42.5453,
+   "ret_pct": -4.2545,
+   "dd_pct": 4.9649,
+   "p_pos": 0.9075,
+   "ci95": [
+    -0.3256,
+    0.0625
+   ],
+   "worst_day_usd": -4.9983,
+   "costs_usd": 52.2238,
+   "gross_usd": 9.6785
+  },
+  {
+   "key": "RE13",
+   "label": "Retroceso H1 a EMA20 a favor de D1 · 1.5R · todo el día",
+   "family": "retroceso",
+   "tf": "H1",
+   "pass": false,
+   "fails": [
+    "expectativa -0.1458",
+    "PF 0.7638",
+    "límite inferior ≤ 0",
+    "DD 23.1766R",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 17,
+     "exp_r": -0.1672
+    },
+    {
+     "n": 45,
+     "exp_r": -0.1584
+    },
+    {
+     "n": 65,
+     "exp_r": -0.0876
+    },
+    {
+     "n": 32,
+     "exp_r": -0.2347
+    }
+   ],
+   "n": 159,
+   "win": 36.478,
+   "exp_r": -0.1458,
+   "lcb_r": -0.2319,
+   "pf": 0.7638,
+   "dd_r": 23.1766,
+   "net_usd": -51.1075,
+   "ret_pct": -5.1108,
+   "dd_pct": 5.1108,
+   "p_pos": 0.9485,
+   "ci95": [
+    -0.3217,
+    0.0345
+   ],
+   "worst_day_usd": -4.882,
+   "costs_usd": 13.1523,
+   "gross_usd": -37.9552
+  },
+  {
+   "key": "RU26",
+   "label": "Ruptura 40 velas M15 sin filtro · 2.5R · 04–16 h BA",
+   "family": "ruptura",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "expectativa -0.0801",
+    "PF 0.8817",
+    "límite inferior ≤ 0",
+    "DD 20.822R",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 106,
+     "exp_r": -0.0801
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 106,
+   "win": 29.2453,
+   "exp_r": -0.0801,
+   "lcb_r": -0.2335,
+   "pf": 0.8817,
+   "dd_r": 20.822,
+   "net_usd": -21.2169,
+   "ret_pct": -2.1217,
+   "dd_pct": 5.0354,
+   "p_pos": 0.724,
+   "ci95": [
+    -0.349,
+    0.1857
+   ],
+   "worst_day_usd": -4.9975,
+   "costs_usd": 32.8207,
+   "gross_usd": 11.6037
+  },
+  {
+   "key": "RU24",
+   "label": "Ruptura 20 velas M15 sin filtro · 2.5R · 04–16 h BA",
+   "family": "ruptura",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "expectativa -0.071",
+    "PF 0.9142",
+    "límite inferior ≤ 0",
+    "DD 21.6903R",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 92,
+     "exp_r": -0.071
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 92,
+   "win": 28.2609,
+   "exp_r": -0.071,
+   "lcb_r": -0.2436,
+   "pf": 0.9142,
+   "dd_r": 21.6903,
+   "net_usd": -13.4495,
+   "ret_pct": -1.345,
+   "dd_pct": 4.9215,
+   "p_pos": 0.6665,
+   "ci95": [
+    -0.416,
+    0.3085
+   ],
+   "worst_day_usd": -4.9971,
+   "costs_usd": 32.6428,
+   "gross_usd": 19.1932
+  },
+  {
+   "key": "RE07",
+   "label": "Retroceso M15 a EMA20 a favor de H4 · 1.5R · 04–16 h BA",
+   "family": "retroceso",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "expectativa -0.0849",
+    "PF 0.8551",
+    "límite inferior ≤ 0",
+    "DD 20.3084R",
+    "tramos positivos 1/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 110,
+     "exp_r": 0.0207
+    },
+    {
+     "n": 38,
+     "exp_r": -0.3905
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 148,
+   "win": 29.0541,
+   "exp_r": -0.0849,
+   "lcb_r": -0.2441,
+   "pf": 0.8551,
+   "dd_r": 20.3084,
+   "net_usd": -33.9382,
+   "ret_pct": -3.3938,
+   "dd_pct": 5.1068,
+   "p_pos": 0.728,
+   "ci95": [
+    -0.3471,
+    0.2479
+   ],
+   "worst_day_usd": -5.1802,
+   "costs_usd": 38.9459,
+   "gross_usd": 5.0077
+  },
+  {
+   "key": "RE02",
+   "label": "Retroceso M5 a EMA20 a favor de H1 · 2R · 04–14 h BA",
+   "family": "retroceso",
+   "tf": "M5",
+   "pass": false,
+   "fails": [
+    "expectativa -0.1436",
+    "PF 0.7756",
+    "límite inferior ≤ 0",
+    "DD 21.1388R",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 121,
+     "exp_r": -0.1436
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 121,
+   "win": 36.3636,
+   "exp_r": -0.1436,
+   "lcb_r": -0.2496,
+   "pf": 0.7756,
+   "dd_r": 21.1388,
+   "net_usd": -40.7598,
+   "ret_pct": -4.076,
+   "dd_pct": 4.9691,
+   "p_pos": 0.917,
+   "ci95": [
+    -0.3618,
+    0.065
+   ],
+   "worst_day_usd": -4.9969,
+   "costs_usd": 45.6461,
+   "gross_usd": 4.8864
+  },
+  {
+   "key": "RU21",
+   "label": "Ruptura 40 velas M15 a favor de H4 · 1.5R · 04–16 h BA",
+   "family": "ruptura",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "expectativa -0.1359",
+    "PF 0.8002",
+    "límite inferior ≤ 0",
+    "DD 20.4211R",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 57,
+     "exp_r": -0.1757
+    },
+    {
+     "n": 64,
+     "exp_r": -0.1015
+    },
+    {
+     "n": 12,
+     "exp_r": -0.13
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 133,
+   "win": 30.0752,
+   "exp_r": -0.1359,
+   "lcb_r": -0.2559,
+   "pf": 0.8002,
+   "dd_r": 20.4211,
+   "net_usd": -44.276,
+   "ret_pct": -4.4276,
+   "dd_pct": 4.9852,
+   "p_pos": 0.926,
+   "ci95": [
+    -0.3195,
+    0.048
+   ],
+   "worst_day_usd": -5.0074,
+   "costs_usd": 40.1244,
+   "gross_usd": -4.1516
+  },
+  {
+   "key": "RE05",
+   "label": "Retroceso M5 a EMA20 a favor de H1 · 2R · 09–14 h BA",
+   "family": "retroceso",
+   "tf": "M5",
+   "pass": false,
+   "fails": [
+    "expectativa -0.1696",
+    "PF 0.7298",
+    "límite inferior ≤ 0",
+    "DD 20.7827R",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 84,
+     "exp_r": -0.13
+    },
+    {
+     "n": 32,
+     "exp_r": -0.2735
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 116,
+   "win": 34.4828,
+   "exp_r": -0.1696,
+   "lcb_r": -0.2793,
+   "pf": 0.7298,
+   "dd_r": 20.7827,
+   "net_usd": -48.4174,
+   "ret_pct": -4.8417,
+   "dd_pct": 5.0825,
+   "p_pos": 0.917,
+   "ci95": [
+    -0.4002,
+    0.067
+   ],
+   "worst_day_usd": -4.9933,
+   "costs_usd": 41.611,
+   "gross_usd": -6.8064
+  },
+  {
+   "key": "RE06",
+   "label": "Retroceso M5 a EMA20 a favor de H1 · 3R · 09–14 h BA",
+   "family": "retroceso",
+   "tf": "M5",
+   "pass": false,
+   "fails": [
+    "expectativa -0.1655",
+    "PF 0.7348",
+    "límite inferior ≤ 0",
+    "DD 20.3574R",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 104,
+     "exp_r": -0.1334
+    },
+    {
+     "n": 19,
+     "exp_r": -0.3413
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 123,
+   "win": 32.5203,
+   "exp_r": -0.1655,
+   "lcb_r": -0.2802,
+   "pf": 0.7348,
+   "dd_r": 20.3574,
+   "net_usd": -50.2086,
+   "ret_pct": -5.0209,
+   "dd_pct": 5.0209,
+   "p_pos": 0.896,
+   "ci95": [
+    -0.37,
+    0.0913
+   ],
+   "worst_day_usd": -4.9548,
+   "costs_usd": 40.0257,
+   "gross_usd": -10.1829
+  },
+  {
+   "key": "RE04",
+   "label": "Retroceso M5 a EMA20 a favor de H1 · 1.5R · 09–14 h BA",
+   "family": "retroceso",
+   "tf": "M5",
+   "pass": false,
+   "fails": [
+    "expectativa -0.1595",
+    "PF 0.75",
+    "límite inferior ≤ 0",
+    "DD 20.5218R",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 60,
+     "exp_r": -0.011
+    },
+    {
+     "n": 28,
+     "exp_r": -0.4776
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 88,
+   "win": 35.2273,
+   "exp_r": -0.1595,
+   "lcb_r": -0.2861,
+   "pf": 0.75,
+   "dd_r": 20.5218,
+   "net_usd": -34.6846,
+   "ret_pct": -3.4685,
+   "dd_pct": 4.995,
+   "p_pos": 0.8805,
+   "ci95": [
+    -0.3992,
+    0.1123
+   ],
+   "worst_day_usd": -4.9983,
+   "costs_usd": 33.0025,
+   "gross_usd": -1.6821
+  },
+  {
+   "key": "RU25",
+   "label": "Ruptura 40 velas M15 sin filtro · 1.5R · 04–16 h BA",
+   "family": "ruptura",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "expectativa -0.16",
+    "PF 0.7705",
+    "límite inferior ≤ 0",
+    "DD 20.9411R",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 76,
+     "exp_r": -0.16
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 76,
+   "win": 27.6316,
+   "exp_r": -0.16,
+   "lcb_r": -0.3214,
+   "pf": 0.7705,
+   "dd_r": 20.9411,
+   "net_usd": -30.1856,
+   "ret_pct": -3.0186,
+   "dd_pct": 5.0919,
+   "p_pos": 0.876,
+   "ci95": [
+    -0.438,
+    0.1096
+   ],
+   "worst_day_usd": -4.9961,
+   "costs_usd": 28.1354,
+   "gross_usd": -2.0502
+  },
+  {
+   "key": "RE11",
+   "label": "Retroceso M15 a EMA20 a favor de H4 · 2R · 09–16 h BA",
+   "family": "retroceso",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "expectativa -0.2135",
+    "PF 0.6275",
+    "límite inferior ≤ 0",
+    "DD 20.7103R",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 85,
+     "exp_r": -0.2022
+    },
+    {
+     "n": 12,
+     "exp_r": -0.2939
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 97,
+   "win": 31.9588,
+   "exp_r": -0.2135,
+   "lcb_r": -0.3285,
+   "pf": 0.6275,
+   "dd_r": 20.7103,
+   "net_usd": -50.7575,
+   "ret_pct": -5.0758,
+   "dd_pct": 5.0758,
+   "p_pos": 0.969,
+   "ci95": [
+    -0.4123,
+    0.0102
+   ],
+   "worst_day_usd": -4.9777,
+   "costs_usd": 23.2002,
+   "gross_usd": -27.5573
+  },
+  {
+   "key": "RE12",
+   "label": "Retroceso M15 a EMA20 a favor de H4 · 3R · 09–16 h BA",
+   "family": "retroceso",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "expectativa -0.212",
+    "PF 0.6393",
+    "límite inferior ≤ 0",
+    "DD 21.3541R",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 84,
+     "exp_r": -0.1678
+    },
+    {
+     "n": 15,
+     "exp_r": -0.4594
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 99,
+   "win": 31.3131,
+   "exp_r": -0.212,
+   "lcb_r": -0.3314,
+   "pf": 0.6393,
+   "dd_r": 21.3541,
+   "net_usd": -51.4377,
+   "ret_pct": -5.1438,
+   "dd_pct": 5.2162,
+   "p_pos": 0.974,
+   "ci95": [
+    -0.4151,
+    0.0014
+   ],
+   "worst_day_usd": -4.985,
+   "costs_usd": 23.7018,
+   "gross_usd": -27.7359
+  },
+  {
+   "key": "RE10",
+   "label": "Retroceso M15 a EMA20 a favor de H4 · 1.5R · 09–16 h BA",
+   "family": "retroceso",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "expectativa -0.2331",
+    "PF 0.6097",
+    "límite inferior ≤ 0",
+    "DD 20.7832R",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 75,
+     "exp_r": -0.1573
+    },
+    {
+     "n": 11,
+     "exp_r": -0.7497
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 86,
+   "win": 30.2326,
+   "exp_r": -0.2331,
+   "lcb_r": -0.353,
+   "pf": 0.6097,
+   "dd_r": 20.7832,
+   "net_usd": -49.1057,
+   "ret_pct": -4.9106,
+   "dd_pct": 5.0782,
+   "p_pos": 0.97,
+   "ci95": [
+    -0.442,
+    0.0094
+   ],
+   "worst_day_usd": -4.9807,
+   "costs_usd": 21.8772,
+   "gross_usd": -27.2286
+  },
+  {
+   "key": "RU19",
+   "label": "Ruptura 20 velas M15 a favor de H4 · 1.5R · 04–16 h BA",
+   "family": "ruptura",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "expectativa -0.215",
+    "PF 0.6943",
+    "límite inferior ≤ 0",
+    "DD 20.9654R",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 77,
+     "exp_r": -0.1974
+    },
+    {
+     "n": 13,
+     "exp_r": -0.3194
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 90,
+   "win": 27.7778,
+   "exp_r": -0.215,
+   "lcb_r": -0.3537,
+   "pf": 0.6943,
+   "dd_r": 20.9654,
+   "net_usd": -47.0636,
+   "ret_pct": -4.7064,
+   "dd_pct": 5.0856,
+   "p_pos": 0.963,
+   "ci95": [
+    -0.4775,
+    0.0199
+   ],
+   "worst_day_usd": -5.353,
+   "costs_usd": 26.8392,
+   "gross_usd": -20.2245
+  },
+  {
+   "key": "intraday",
+   "label": "Intradía M15: ruptura de canal 20 a favor de H4",
+   "family": "original",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "expectativa -0.2067",
+    "PF 0.7134",
+    "límite inferior ≤ 0",
+    "DD 20.3949R",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 70,
+     "exp_r": -0.2067
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 70,
+   "win": 25.7143,
+   "exp_r": -0.2067,
+   "lcb_r": -0.3789,
+   "pf": 0.7134,
+   "dd_r": 20.3949,
+   "net_usd": -35.7715,
+   "ret_pct": -3.5771,
+   "dd_pct": 4.9838,
+   "p_pos": 0.889,
+   "ci95": [
+    -0.5418,
+    0.1366
+   ],
+   "worst_day_usd": -4.9971,
+   "costs_usd": 21.6873,
+   "gross_usd": -14.0842
+  },
+  {
+   "key": "RU20",
+   "label": "Ruptura 20 velas M15 a favor de H4 · 2.5R · 04–16 h BA",
+   "family": "ruptura",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "expectativa -0.2456",
+    "PF 0.656",
+    "límite inferior ≤ 0",
+    "DD 20.5828R",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 74,
+     "exp_r": -0.2456
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 74,
+   "win": 25.6757,
+   "exp_r": -0.2456,
+   "lcb_r": -0.4081,
+   "pf": 0.656,
+   "dd_r": 20.5828,
+   "net_usd": -44.7037,
+   "ret_pct": -4.4704,
+   "dd_pct": 5.0401,
+   "p_pos": 0.9295,
+   "ci95": [
+    -0.5582,
+    0.0784
+   ],
+   "worst_day_usd": -4.9876,
+   "costs_usd": 19.383,
+   "gross_usd": -25.3208
+  },
+  {
+   "key": "RU22",
+   "label": "Ruptura 40 velas M15 a favor de H4 · 2.5R · 04–16 h BA",
+   "family": "ruptura",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "expectativa -0.274",
+    "PF 0.6159",
+    "límite inferior ≤ 0",
+    "DD 20.3392R",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 59,
+     "exp_r": -0.2718
+    },
+    {
+     "n": 6,
+     "exp_r": -0.2949
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 65,
+   "win": 26.1538,
+   "exp_r": -0.274,
+   "lcb_r": -0.4407,
+   "pf": 0.6159,
+   "dd_r": 20.3392,
+   "net_usd": -43.7215,
+   "ret_pct": -4.3722,
+   "dd_pct": 4.9736,
+   "p_pos": 0.9575,
+   "ci95": [
+    -0.5761,
+    0.0333
+   ],
+   "worst_day_usd": -4.9791,
+   "costs_usd": 16.1701,
+   "gross_usd": -27.5514
+  },
+  {
+   "key": "RE09",
+   "label": "Retroceso M15 a EMA20 a favor de H4 · 3R · 04–16 h BA",
+   "family": "retroceso",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "pocas operaciones (34)",
+    "expectativa -0.5381",
+    "PF 0.2815",
+    "límite inferior ≤ 0",
+    "DD 20.5998R",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 34,
+     "exp_r": -0.5381
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 34,
+   "win": 17.6471,
+   "exp_r": -0.5381,
+   "lcb_r": -0.7045,
+   "pf": 0.2815,
+   "dd_r": 20.5998,
+   "net_usd": -44.7108,
+   "ret_pct": -4.4711,
+   "dd_pct": 5.0176,
+   "p_pos": 1,
+   "ci95": [
+    -0.8055,
+    -0.249
+   ],
+   "worst_day_usd": -4.9484,
+   "costs_usd": 10.6633,
+   "gross_usd": -34.0475
+  },
+  {
+   "key": "RE08",
+   "label": "Retroceso M15 a EMA20 a favor de H4 · 2R · 04–16 h BA",
+   "family": "retroceso",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "pocas operaciones (34)",
+    "expectativa -0.5601",
+    "PF 0.2652",
+    "límite inferior ≤ 0",
+    "DD 20.5333R",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 34,
+     "exp_r": -0.5601
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 34,
+   "win": 17.6471,
+   "exp_r": -0.5601,
+   "lcb_r": -0.7115,
+   "pf": 0.2652,
+   "dd_r": 20.5333,
+   "net_usd": -46.5252,
+   "ret_pct": -4.6525,
+   "dd_pct": 5.0061,
+   "p_pos": 1,
+   "ci95": [
+    -0.8041,
+    -0.3084
+   ],
+   "worst_day_usd": -4.9431,
+   "costs_usd": 10.5564,
+   "gross_usd": -35.9688
+  },
+  {
+   "key": "RA35",
+   "label": "Ruptura del rango 0–7 UTC en M15 hasta las 12 UTC · 1R · stop rango",
+   "family": "rango asiático",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "pocas operaciones (0)",
+    "expectativa 0",
+    "PF 0",
+    "límite inferior ≤ 0",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 0,
+   "win": 0,
+   "exp_r": 0,
+   "lcb_r": -1,
+   "pf": 0,
+   "dd_r": 0,
+   "net_usd": 0,
+   "ret_pct": 0,
+   "dd_pct": 0,
+   "p_pos": 1,
+   "ci95": [
+    null,
+    null
+   ],
+   "worst_day_usd": 0,
+   "costs_usd": 0,
+   "gross_usd": 0
+  },
+  {
+   "key": "RA36",
+   "label": "Ruptura del rango 0–7 UTC en M15 hasta las 12 UTC · 1R · stop atr",
+   "family": "rango asiático",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "pocas operaciones (0)",
+    "expectativa 0",
+    "PF 0",
+    "límite inferior ≤ 0",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 0,
+   "win": 0,
+   "exp_r": 0,
+   "lcb_r": -1,
+   "pf": 0,
+   "dd_r": 0,
+   "net_usd": 0,
+   "ret_pct": 0,
+   "dd_pct": 0,
+   "p_pos": 1,
+   "ci95": [
+    null,
+    null
+   ],
+   "worst_day_usd": 0,
+   "costs_usd": 0,
+   "gross_usd": 0
+  },
+  {
+   "key": "RA41",
+   "label": "Ruptura del rango 0–7 UTC en M15 hasta las 16 UTC · 1R · stop rango",
+   "family": "rango asiático",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "pocas operaciones (0)",
+    "expectativa 0",
+    "PF 0",
+    "límite inferior ≤ 0",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 0,
+   "win": 0,
+   "exp_r": 0,
+   "lcb_r": -1,
+   "pf": 0,
+   "dd_r": 0,
+   "net_usd": 0,
+   "ret_pct": 0,
+   "dd_pct": 0,
+   "p_pos": 1,
+   "ci95": [
+    null,
+    null
+   ],
+   "worst_day_usd": 0,
+   "costs_usd": 0,
+   "gross_usd": 0
+  },
+  {
+   "key": "RA42",
+   "label": "Ruptura del rango 0–7 UTC en M15 hasta las 16 UTC · 1R · stop atr",
+   "family": "rango asiático",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "pocas operaciones (0)",
+    "expectativa 0",
+    "PF 0",
+    "límite inferior ≤ 0",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 0,
+   "win": 0,
+   "exp_r": 0,
+   "lcb_r": -1,
+   "pf": 0,
+   "dd_r": 0,
+   "net_usd": 0,
+   "ret_pct": 0,
+   "dd_pct": 0,
+   "p_pos": 1,
+   "ci95": [
+    null,
+    null
+   ],
+   "worst_day_usd": 0,
+   "costs_usd": 0,
+   "gross_usd": 0
+  },
+  {
+   "key": "RM47",
+   "label": "Reversión RSI2<5 en M15 a favor de EMA200 · objetivo 1 ATR / stop 1.5 ATR",
+   "family": "reversión",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "pocas operaciones (0)",
+    "expectativa 0",
+    "PF 0",
+    "límite inferior ≤ 0",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 0,
+   "win": 0,
+   "exp_r": 0,
+   "lcb_r": -1,
+   "pf": 0,
+   "dd_r": 0,
+   "net_usd": 0,
+   "ret_pct": 0,
+   "dd_pct": 0,
+   "p_pos": 1,
+   "ci95": [
+    null,
+    null
+   ],
+   "worst_day_usd": 0,
+   "costs_usd": 0,
+   "gross_usd": 0
+  },
+  {
+   "key": "RM48",
+   "label": "Reversión RSI2<5 en M15 a favor de EMA200 · objetivo 1.5 ATR / stop 1.5 ATR",
+   "family": "reversión",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "pocas operaciones (0)",
+    "expectativa 0",
+    "PF 0",
+    "límite inferior ≤ 0",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 0,
+   "win": 0,
+   "exp_r": 0,
+   "lcb_r": -1,
+   "pf": 0,
+   "dd_r": 0,
+   "net_usd": 0,
+   "ret_pct": 0,
+   "dd_pct": 0,
+   "p_pos": 1,
+   "ci95": [
+    null,
+    null
+   ],
+   "worst_day_usd": 0,
+   "costs_usd": 0,
+   "gross_usd": 0
+  },
+  {
+   "key": "RM49",
+   "label": "Reversión RSI2<10 en M15 a favor de EMA200 · objetivo 1 ATR / stop 1.5 ATR",
+   "family": "reversión",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "pocas operaciones (0)",
+    "expectativa 0",
+    "PF 0",
+    "límite inferior ≤ 0",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 0,
+   "win": 0,
+   "exp_r": 0,
+   "lcb_r": -1,
+   "pf": 0,
+   "dd_r": 0,
+   "net_usd": 0,
+   "ret_pct": 0,
+   "dd_pct": 0,
+   "p_pos": 1,
+   "ci95": [
+    null,
+    null
+   ],
+   "worst_day_usd": 0,
+   "costs_usd": 0,
+   "gross_usd": 0
+  },
+  {
+   "key": "RM50",
+   "label": "Reversión RSI2<10 en M15 a favor de EMA200 · objetivo 1.5 ATR / stop 1.5 ATR",
+   "family": "reversión",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "pocas operaciones (0)",
+    "expectativa 0",
+    "PF 0",
+    "límite inferior ≤ 0",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 0,
+   "win": 0,
+   "exp_r": 0,
+   "lcb_r": -1,
+   "pf": 0,
+   "dd_r": 0,
+   "net_usd": 0,
+   "ret_pct": 0,
+   "dd_pct": 0,
+   "p_pos": 1,
+   "ci95": [
+    null,
+    null
+   ],
+   "worst_day_usd": 0,
+   "costs_usd": 0,
+   "gross_usd": 0
+  },
+  {
+   "key": "RM51",
+   "label": "Reversión RSI2<5 en M15 a favor de H4 · objetivo 1 ATR / stop 1.5 ATR",
+   "family": "reversión",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "pocas operaciones (0)",
+    "expectativa 0",
+    "PF 0",
+    "límite inferior ≤ 0",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 0,
+   "win": 0,
+   "exp_r": 0,
+   "lcb_r": -1,
+   "pf": 0,
+   "dd_r": 0,
+   "net_usd": 0,
+   "ret_pct": 0,
+   "dd_pct": 0,
+   "p_pos": 1,
+   "ci95": [
+    null,
+    null
+   ],
+   "worst_day_usd": 0,
+   "costs_usd": 0,
+   "gross_usd": 0
+  },
+  {
+   "key": "RM52",
+   "label": "Reversión RSI2<5 en M15 a favor de H4 · objetivo 1.5 ATR / stop 1.5 ATR",
+   "family": "reversión",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "pocas operaciones (0)",
+    "expectativa 0",
+    "PF 0",
+    "límite inferior ≤ 0",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 0,
+   "win": 0,
+   "exp_r": 0,
+   "lcb_r": -1,
+   "pf": 0,
+   "dd_r": 0,
+   "net_usd": 0,
+   "ret_pct": 0,
+   "dd_pct": 0,
+   "p_pos": 1,
+   "ci95": [
+    null,
+    null
+   ],
+   "worst_day_usd": 0,
+   "costs_usd": 0,
+   "gross_usd": 0
+  },
+  {
+   "key": "RM53",
+   "label": "Reversión RSI2<10 en M15 a favor de H4 · objetivo 1 ATR / stop 1.5 ATR",
+   "family": "reversión",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "pocas operaciones (0)",
+    "expectativa 0",
+    "PF 0",
+    "límite inferior ≤ 0",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 0,
+   "win": 0,
+   "exp_r": 0,
+   "lcb_r": -1,
+   "pf": 0,
+   "dd_r": 0,
+   "net_usd": 0,
+   "ret_pct": 0,
+   "dd_pct": 0,
+   "p_pos": 1,
+   "ci95": [
+    null,
+    null
+   ],
+   "worst_day_usd": 0,
+   "costs_usd": 0,
+   "gross_usd": 0
+  },
+  {
+   "key": "RM54",
+   "label": "Reversión RSI2<10 en M15 a favor de H4 · objetivo 1.5 ATR / stop 1.5 ATR",
+   "family": "reversión",
+   "tf": "M15",
+   "pass": false,
+   "fails": [
+    "pocas operaciones (0)",
+    "expectativa 0",
+    "PF 0",
+    "límite inferior ≤ 0",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 0,
+   "win": 0,
+   "exp_r": 0,
+   "lcb_r": -1,
+   "pf": 0,
+   "dd_r": 0,
+   "net_usd": 0,
+   "ret_pct": 0,
+   "dd_pct": 0,
+   "p_pos": 1,
+   "ci95": [
+    null,
+    null
+   ],
+   "worst_day_usd": 0,
+   "costs_usd": 0,
+   "gross_usd": 0
+  },
+  {
+   "key": "RM55",
+   "label": "Reversión RSI2<5 en H1 a favor de EMA200 · objetivo 1 ATR / stop 1.5 ATR",
+   "family": "reversión",
+   "tf": "H1",
+   "pass": false,
+   "fails": [
+    "pocas operaciones (0)",
+    "expectativa 0",
+    "PF 0",
+    "límite inferior ≤ 0",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 0,
+   "win": 0,
+   "exp_r": 0,
+   "lcb_r": -1,
+   "pf": 0,
+   "dd_r": 0,
+   "net_usd": 0,
+   "ret_pct": 0,
+   "dd_pct": 0,
+   "p_pos": 1,
+   "ci95": [
+    null,
+    null
+   ],
+   "worst_day_usd": 0,
+   "costs_usd": 0,
+   "gross_usd": 0
+  },
+  {
+   "key": "RM56",
+   "label": "Reversión RSI2<5 en H1 a favor de EMA200 · objetivo 1.5 ATR / stop 1.5 ATR",
+   "family": "reversión",
+   "tf": "H1",
+   "pass": false,
+   "fails": [
+    "pocas operaciones (0)",
+    "expectativa 0",
+    "PF 0",
+    "límite inferior ≤ 0",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 0,
+   "win": 0,
+   "exp_r": 0,
+   "lcb_r": -1,
+   "pf": 0,
+   "dd_r": 0,
+   "net_usd": 0,
+   "ret_pct": 0,
+   "dd_pct": 0,
+   "p_pos": 1,
+   "ci95": [
+    null,
+    null
+   ],
+   "worst_day_usd": 0,
+   "costs_usd": 0,
+   "gross_usd": 0
+  },
+  {
+   "key": "RM57",
+   "label": "Reversión RSI2<10 en H1 a favor de EMA200 · objetivo 1 ATR / stop 1.5 ATR",
+   "family": "reversión",
+   "tf": "H1",
+   "pass": false,
+   "fails": [
+    "pocas operaciones (0)",
+    "expectativa 0",
+    "PF 0",
+    "límite inferior ≤ 0",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 0,
+   "win": 0,
+   "exp_r": 0,
+   "lcb_r": -1,
+   "pf": 0,
+   "dd_r": 0,
+   "net_usd": 0,
+   "ret_pct": 0,
+   "dd_pct": 0,
+   "p_pos": 1,
+   "ci95": [
+    null,
+    null
+   ],
+   "worst_day_usd": 0,
+   "costs_usd": 0,
+   "gross_usd": 0
+  },
+  {
+   "key": "RM58",
+   "label": "Reversión RSI2<10 en H1 a favor de EMA200 · objetivo 1.5 ATR / stop 1.5 ATR",
+   "family": "reversión",
+   "tf": "H1",
+   "pass": false,
+   "fails": [
+    "pocas operaciones (0)",
+    "expectativa 0",
+    "PF 0",
+    "límite inferior ≤ 0",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 0,
+   "win": 0,
+   "exp_r": 0,
+   "lcb_r": -1,
+   "pf": 0,
+   "dd_r": 0,
+   "net_usd": 0,
+   "ret_pct": 0,
+   "dd_pct": 0,
+   "p_pos": 1,
+   "ci95": [
+    null,
+    null
+   ],
+   "worst_day_usd": 0,
+   "costs_usd": 0,
+   "gross_usd": 0
+  },
+  {
+   "key": "RM59",
+   "label": "Reversión RSI2<5 en H1 a favor de D1 · objetivo 1 ATR / stop 1.5 ATR",
+   "family": "reversión",
+   "tf": "H1",
+   "pass": false,
+   "fails": [
+    "pocas operaciones (0)",
+    "expectativa 0",
+    "PF 0",
+    "límite inferior ≤ 0",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 0,
+   "win": 0,
+   "exp_r": 0,
+   "lcb_r": -1,
+   "pf": 0,
+   "dd_r": 0,
+   "net_usd": 0,
+   "ret_pct": 0,
+   "dd_pct": 0,
+   "p_pos": 1,
+   "ci95": [
+    null,
+    null
+   ],
+   "worst_day_usd": 0,
+   "costs_usd": 0,
+   "gross_usd": 0
+  },
+  {
+   "key": "RM60",
+   "label": "Reversión RSI2<5 en H1 a favor de D1 · objetivo 1.5 ATR / stop 1.5 ATR",
+   "family": "reversión",
+   "tf": "H1",
+   "pass": false,
+   "fails": [
+    "pocas operaciones (0)",
+    "expectativa 0",
+    "PF 0",
+    "límite inferior ≤ 0",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 0,
+   "win": 0,
+   "exp_r": 0,
+   "lcb_r": -1,
+   "pf": 0,
+   "dd_r": 0,
+   "net_usd": 0,
+   "ret_pct": 0,
+   "dd_pct": 0,
+   "p_pos": 1,
+   "ci95": [
+    null,
+    null
+   ],
+   "worst_day_usd": 0,
+   "costs_usd": 0,
+   "gross_usd": 0
+  },
+  {
+   "key": "RM61",
+   "label": "Reversión RSI2<10 en H1 a favor de D1 · objetivo 1 ATR / stop 1.5 ATR",
+   "family": "reversión",
+   "tf": "H1",
+   "pass": false,
+   "fails": [
+    "pocas operaciones (0)",
+    "expectativa 0",
+    "PF 0",
+    "límite inferior ≤ 0",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 0,
+   "win": 0,
+   "exp_r": 0,
+   "lcb_r": -1,
+   "pf": 0,
+   "dd_r": 0,
+   "net_usd": 0,
+   "ret_pct": 0,
+   "dd_pct": 0,
+   "p_pos": 1,
+   "ci95": [
+    null,
+    null
+   ],
+   "worst_day_usd": 0,
+   "costs_usd": 0,
+   "gross_usd": 0
+  },
+  {
+   "key": "RM62",
+   "label": "Reversión RSI2<10 en H1 a favor de D1 · objetivo 1.5 ATR / stop 1.5 ATR",
+   "family": "reversión",
+   "tf": "H1",
+   "pass": false,
+   "fails": [
+    "pocas operaciones (0)",
+    "expectativa 0",
+    "PF 0",
+    "límite inferior ≤ 0",
+    "tramos positivos 0/4"
+   ],
+   "p_holm": 1,
+   "folds": [
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    },
+    {
+     "n": 0,
+     "exp_r": null
+    }
+   ],
+   "n": 0,
+   "win": 0,
+   "exp_r": 0,
+   "lcb_r": -1,
+   "pf": 0,
+   "dd_r": 0,
+   "net_usd": 0,
+   "ret_pct": 0,
+   "dd_pct": 0,
+   "p_pos": 1,
+   "ci95": [
+    null,
+    null
+   ],
+   "worst_day_usd": 0,
+   "costs_usd": 0,
+   "gross_usd": 0
+  }
+ ],
+ "holdout": [
+  {
+   "key": "RU30",
+   "label": "Ruptura 40 velas H1 a favor de D1 · 2.5R · todo el día",
+   "stats": {
+    "n": 67,
+    "win": 31.3433,
+    "exp_r": 0.1358,
+    "lcb_r": -0.073,
+    "pf": 1.2075,
+    "dd_r": 10.7979,
+    "net_usd": 22.6782,
+    "ret_pct": 2.2678,
+    "dd_pct": 2.636,
+    "p_pos": 0.2385,
+    "ci95": [
+     -0.2165,
+     0.5213
+    ],
+    "worst_day_usd": -2.4932,
+    "costs_usd": 5.9803,
+    "gross_usd": 28.6584
+   },
+   "stress_costs": {
+    "n": 66,
+    "win": 31.8182,
+    "exp_r": 0.1382,
+    "lcb_r": -0.0705,
+    "pf": 1.2111,
+    "dd_r": 10.8314,
+    "net_usd": 22.5787,
+    "ret_pct": 2.2579,
+    "dd_pct": 2.6439,
+    "p_pos": 0.224,
+    "ci95": [
+     -0.1846,
+     0.5174
+    ],
+    "worst_day_usd": -2.4878,
+    "costs_usd": 7.907,
+    "gross_usd": 30.4857
+   },
+   "stress_latency": {
+    "n": 64,
+    "win": 32.8125,
+    "exp_r": 0.2001,
+    "lcb_r": -0.0296,
+    "pf": 1.3134,
+    "dd_r": 10.7986,
+    "net_usd": 31.621,
+    "ret_pct": 3.1621,
+    "dd_pct": 2.6432,
+    "p_pos": 0.199,
+    "ci95": [
+     -0.1947,
+     0.6645
+    ],
+    "worst_day_usd": -4.7792,
+    "costs_usd": 6.528,
+    "gross_usd": 38.149
+   },
+   "p_holm": 1,
+   "validated": false,
+   "fails": [
+    "no significativa tras Holm (p=1)"
+   ]
+  },
+  {
+   "key": "RE18",
+   "label": "Retroceso H4 a EMA20 a favor de D1 · 3R · todo el día",
+   "stats": {
+    "n": 34,
+    "win": 38.2353,
+    "exp_r": -0.0731,
+    "lcb_r": -0.2879,
+    "pf": 0.8635,
+    "dd_r": 10.5782,
+    "net_usd": -6.2805,
+    "ret_pct": -0.628,
+    "dd_pct": 2.5711,
+    "p_pos": 0.652,
+    "ci95": [
+     -0.4706,
+     0.403
+    ],
+    "worst_day_usd": -2.4339,
+    "costs_usd": 1.4692,
+    "gross_usd": -4.8113
+   },
+   "stress_costs": {
+    "n": 34,
+    "win": 38.2353,
+    "exp_r": -0.0776,
+    "lcb_r": -0.2913,
+    "pf": 0.8579,
+    "dd_r": 10.6079,
+    "net_usd": -6.5437,
+    "ret_pct": -0.6544,
+    "dd_pct": 2.5753,
+    "p_pos": 0.6585,
+    "ci95": [
+     -0.4735,
+     0.396
+    ],
+    "worst_day_usd": -2.4407,
+    "costs_usd": 1.9995,
+    "gross_usd": -4.5442
+   },
+   "stress_latency": {
+    "n": 34,
+    "win": 35.2941,
+    "exp_r": -0.0694,
+    "lcb_r": -0.2858,
+    "pf": 0.8738,
+    "dd_r": 10.5919,
+    "net_usd": -5.7929,
+    "ret_pct": -0.5793,
+    "dd_pct": 2.5691,
+    "p_pos": 0.645,
+    "ci95": [
+     -0.4694,
+     0.4108
+    ],
+    "worst_day_usd": -2.4465,
+    "costs_usd": 1.5332,
+    "gross_usd": -4.2597
+   },
+   "p_holm": 1,
+   "validated": false,
+   "fails": [
+    "expectativa -0.0731",
+    "PF 0.8635",
+    "no significativa tras Holm (p=1)",
+    "pierde con costos ×1,5",
+    "pierde con demora ×2"
+   ]
+  },
+  {
+   "key": "RU28",
+   "label": "Ruptura 20 velas H1 a favor de D1 · 2.5R · todo el día",
+   "stats": {
+    "n": 80,
+    "win": 32.5,
+    "exp_r": 0.0893,
+    "lcb_r": -0.087,
+    "pf": 1.161,
+    "dd_r": 8.9217,
+    "net_usd": 19.6745,
+    "ret_pct": 1.9675,
+    "dd_pct": 2.0028,
+    "p_pos": 0.288,
+    "ci95": [
+     -0.2039,
+     0.3772
+    ],
+    "worst_day_usd": -4.9557,
+    "costs_usd": 6.8682,
+    "gross_usd": 26.5427
+   },
+   "stress_costs": {
+    "n": 79,
+    "win": 32.9114,
+    "exp_r": 0.0895,
+    "lcb_r": -0.0864,
+    "pf": 1.1603,
+    "dd_r": 9.0654,
+    "net_usd": 19.2476,
+    "ret_pct": 1.9248,
+    "dd_pct": 2.0354,
+    "p_pos": 0.294,
+    "ci95": [
+     -0.2228,
+     0.3987
+    ],
+    "worst_day_usd": -4.945,
+    "costs_usd": 9.2118,
+    "gross_usd": 28.4595
+   },
+   "stress_latency": {
+    "n": 78,
+    "win": 35.8974,
+    "exp_r": 0.1646,
+    "lcb_r": -0.0282,
+    "pf": 1.295,
+    "dd_r": 9.7317,
+    "net_usd": 33.5005,
+    "ret_pct": 3.3501,
+    "dd_pct": 2.1999,
+    "p_pos": 0.1885,
+    "ci95": [
+     -0.1827,
+     0.5552
+    ],
+    "worst_day_usd": -4.948,
+    "costs_usd": 7.5489,
+    "gross_usd": 41.0494
+   },
+   "p_holm": 1,
+   "validated": false,
+   "fails": [
+    "no significativa tras Holm (p=1)"
+   ]
+  },
+  {
+   "key": "RU34",
+   "label": "Ruptura 40 velas H1 sin filtro · 2.5R · todo el día",
+   "stats": {
+    "n": 79,
+    "win": 25.3165,
+    "exp_r": -0.1767,
+    "lcb_r": -0.3351,
+    "pf": 0.7222,
+    "dd_r": 19.4846,
+    "net_usd": -38.384,
+    "ret_pct": -3.8384,
+    "dd_pct": 5.143,
+    "p_pos": 0.8855,
+    "ci95": [
+     -0.4632,
+     0.1145
+    ],
+    "worst_day_usd": -4.8908,
+    "costs_usd": 7.5091,
+    "gross_usd": -30.8749
+   },
+   "stress_costs": {
+    "n": 80,
+    "win": 25,
+    "exp_r": -0.1961,
+    "lcb_r": -0.3509,
+    "pf": 0.7252,
+    "dd_r": 20.9551,
+    "net_usd": -38.7229,
+    "ret_pct": -3.8723,
+    "dd_pct": 5.1075,
+    "p_pos": 0.9065,
+    "ci95": [
+     -0.495,
+     0.105
+    ],
+    "worst_day_usd": -4.9151,
+    "costs_usd": 10.3287,
+    "gross_usd": -28.3942
+   },
+   "stress_latency": {
+    "n": 81,
+    "win": 25.9259,
+    "exp_r": -0.1825,
+    "lcb_r": -0.3359,
+    "pf": 0.7393,
+    "dd_r": 20.4795,
+    "net_usd": -36.4407,
+    "ret_pct": -3.6441,
+    "dd_pct": 4.9826,
+    "p_pos": 0.891,
+    "ci95": [
+     -0.4706,
+     0.1135
+    ],
+    "worst_day_usd": -4.9289,
+    "costs_usd": 8.6781,
+    "gross_usd": -27.7627
+   },
+   "p_holm": 1,
+   "validated": false,
+   "fails": [
+    "expectativa -0.1767",
+    "PF 0.7222",
+    "DD 19.4846R",
+    "no significativa tras Holm (p=1)",
+    "pierde con costos ×1,5",
+    "pierde con demora ×2"
+   ]
+  },
+  {
+   "key": "swing",
+   "label": "Swing H4: retroceso a EMA20 a favor de D1",
+   "stats": {
+    "n": 38,
+    "win": 36.8421,
+    "exp_r": -0.0424,
+    "lcb_r": -0.2339,
+    "pf": 0.9171,
+    "dd_r": 10.8133,
+    "net_usd": -4.2426,
+    "ret_pct": -0.4243,
+    "dd_pct": 2.6346,
+    "p_pos": 0.5785,
+    "ci95": [
+     -0.4017,
+     0.3515
+    ],
+    "worst_day_usd": -3.3203,
+    "costs_usd": 1.4965,
+    "gross_usd": -2.7461
+   },
+   "stress_costs": {
+    "n": 38,
+    "win": 36.8421,
+    "exp_r": -0.0707,
+    "lcb_r": -0.2564,
+    "pf": 0.8683,
+    "dd_r": 10.907,
+    "net_usd": -6.7355,
+    "ret_pct": -0.6736,
+    "dd_pct": 2.6551,
+    "p_pos": 0.6475,
+    "ci95": [
+     -0.415,
+     0.3109
+    ],
+    "worst_day_usd": -3.3468,
+    "costs_usd": 2.0858,
+    "gross_usd": -4.6498
+   },
+   "stress_latency": {
+    "n": 38,
+    "win": 36.8421,
+    "exp_r": 0.0036,
+    "lcb_r": -0.1998,
+    "pf": 1.0084,
+    "dd_r": 10.7494,
+    "net_usd": 0.4256,
+    "ret_pct": 0.0426,
+    "dd_pct": 2.5946,
+    "p_pos": 0.495,
+    "ci95": [
+     -0.3722,
+     0.4196
+    ],
+    "worst_day_usd": -3.2649,
+    "costs_usd": 1.5776,
+    "gross_usd": 2.0032
+   },
+   "p_holm": 1,
+   "validated": false,
+   "fails": [
+    "expectativa -0.0424",
+    "PF 0.9171",
+    "no significativa tras Holm (p=1)",
+    "pierde con costos ×1,5"
+   ]
+  }
+ ],
+ "validated": [],
+ "originals": [
+  {
+   "key": "scalping",
+   "passed": false,
+   "reasons": [
+    "Pocas operaciones fuera de muestra (26 < 30)",
+    "Expectativa neta OOS -0.805 R < 0.05 R",
+    "Factor de beneficio OOS 0.13 < 1.15",
+    "Drawdown OOS 20.9 R > 12.0 R",
+    "Sólo 0% de los tramos walk-forward son positivos (< 60%)",
+    "Expectativa negativa también dentro de muestra"
+   ],
+   "oos": {
+    "n": 26,
+    "exp_r": -0.8051,
+    "pf": 0.1301
+   }
+  },
+  {
+   "key": "intraday",
+   "passed": false,
+   "reasons": [
+    "Expectativa neta OOS -0.185 R < 0.05 R",
+    "Factor de beneficio OOS 0.72 < 1.15",
+    "Drawdown OOS 20.7 R > 12.0 R",
+    "Sólo 25% de los tramos walk-forward son positivos (< 60%)",
+    "Expectativa negativa también dentro de muestra"
+   ],
+   "oos": {
+    "n": 90,
+    "exp_r": -0.1848,
+    "pf": 0.7215
+   }
+  },
+  {
+   "key": "swing",
+   "passed": true,
+   "reasons": [
+    "Cumple todos los criterios de evidencia fuera de muestra"
+   ],
+   "oos": {
+    "n": 51,
+    "exp_r": 0.1763,
+    "pf": 1.3599
+   }
+  }
+ ],
+ "simultaneous": {
+  "strategies": [
+   "RU30",
+   "RE18",
+   "RU28"
+  ],
+  "individual_1": {
+   "n": 75,
+   "win": 34.6667,
+   "exp_r": 0.0663,
+   "lcb_r": -0.1062,
+   "pf": 1.109,
+   "dd_r": 7.8263,
+   "net_usd": 12.1546,
+   "ret_pct": 1.2155,
+   "dd_pct": 1.8897,
+   "p_pos": 0.3655,
+   "ci95": [
+    -0.2325,
+    0.3628
+   ],
+   "worst_day_usd": -3.0351,
+   "costs_usd": 5.7303,
+   "gross_usd": 17.8848,
+   "max_simultaneous": 1
+  },
+  "simultaneous_3_same_risk": {
+   "n": 147,
+   "win": 33.3333,
+   "exp_r": 0.0407,
+   "lcb_r": -0.0812,
+   "pf": 1.1169,
+   "dd_r": 18.824,
+   "net_usd": 24.1989,
+   "ret_pct": 2.4199,
+   "dd_pct": 3.2317,
+   "p_pos": 0.4085,
+   "ci95": [
+    -0.2511,
+    0.3425
+   ],
+   "worst_day_usd": -4.9376,
+   "costs_usd": 10.2895,
+   "gross_usd": 34.4883,
+   "max_simultaneous": 3
+  },
+  "simultaneous_3_split_risk": {
+   "n": 192,
+   "win": 35.9375,
+   "exp_r": 0.0977,
+   "lcb_r": -0.0109,
+   "pf": 1.1624,
+   "dd_r": 20.5814,
+   "net_usd": 14.9835,
+   "ret_pct": 1.4984,
+   "dd_pct": 1.6411,
+   "p_pos": 0.3005,
+   "ci95": [
+    -0.2275,
+    0.4161
+   ],
+   "worst_day_usd": -3.2171,
+   "costs_usd": 4.7206,
+   "gross_usd": 19.7041,
+   "max_simultaneous": 3
+  }
+ },
+ "sizes": {
+  "strategy": "RU30",
+  "rows": [
+   {
+    "size": "1 oz (lote 0,01)",
+    "trades": 0,
+    "exp_r": 0,
+    "net_usd": 0,
+    "rejected_min_size": 599
+   },
+   {
+    "size": "0,1 oz (lote 0,001)",
+    "trades": 139,
+    "exp_r": 0.3492,
+    "net_usd": 90.068,
+    "rejected_min_size": 198
+   },
+   {
+    "size": "0,01 oz (cuenta cent)",
+    "trades": 210,
+    "exp_r": 0.2783,
+    "net_usd": 141.1536,
+    "rejected_min_size": 0
+   },
+   {
+    "size": "fraccional teórica",
+    "trades": 210,
+    "exp_r": 0.2783,
+    "net_usd": 145.4908,
+    "rejected_min_size": 0
+   }
+  ]
+ },
+ "filter_audit": {
+  "strategy": "RU30",
+  "rows": [
+   {
+    "code": "REWARD_RISK",
+    "name": "Beneficio/riesgo mínimo",
+    "n": 15,
+    "mean_r": 0.3709,
+    "ci95": [
+     -0.1562,
+     0.8275
+    ],
+    "verdict": "evidencia insuficiente (15/30)"
+   },
+   {
+    "code": "ABNORMAL",
+    "name": "Shock de precio / volatilidad",
+    "n": 13,
+    "mean_r": -0.234,
+    "ci95": [
+     -0.6408,
+     0.2187
+    ],
+    "verdict": "evidencia insuficiente (13/30)"
+   },
+   {
+    "code": "SPREAD",
+    "name": "Spread ampliado",
+    "n": 7,
+    "mean_r": -0.4318,
+    "ci95": [
+     -0.9296,
+     0.5193
+    ],
+    "verdict": "evidencia insuficiente (7/30)"
+   },
+   {
+    "code": "COSTS",
+    "name": "Costos sobre riesgo",
+    "n": 4,
+    "mean_r": -0.7945,
+    "ci95": [
+     -0.8554,
+     -0.7307
+    ],
+    "verdict": "evidencia insuficiente (4/30)"
+   }
+  ]
+ },
+ "release": {
+  "active": null,
+  "validated": [],
+  "shadows": [
+   "RU30",
+   "RE18",
+   "RU28",
+   "RU29",
+   "RU34",
+   "swing"
+  ],
+  "evidence": []
+ }
+}

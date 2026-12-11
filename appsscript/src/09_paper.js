@@ -145,6 +145,52 @@ function learningBlock(evaluation, tracker, source) {
   return { source: source, evaluation: evaluation, counts: tracker.counts(), not_evaluable: tracker.not_evaluable, recent: recent,
     note: 'Contabilidad EXPERIMENTAL separada: simula las oportunidades rechazadas para medir si los rechazos fueron acertados. No afecta al capital ni modifica reglas.' };
 }
+function _stLabel(key) { var s = catalogStrategy(key); return s ? s.label : key; }
+/** Experimentos: cuentas sombra (una por estrategia) y seguimiento de rechazos, netos de costos y en USD. */
+function experimentsBlock(shadows, tracker, riskUsd) {
+  var rows = [], open = [], closed = [];
+  Object.keys(shadows).forEach(function (key) {
+    var sim = shadows[key], tr = sim.trades, w = tr.filter(function (t) { return t.net_pnl > 0; });
+    var gp = pySum(w.map(function (t) { return t.net_pnl; })), gl = -pySum(tr.filter(function (t) { return t.net_pnl <= 0; }).map(function (t) { return t.net_pnl; }));
+    rows.push({ source: 'sombra', key: key, label: _stLabel(key), open: sim.positions.length, closed: tr.length, wins: w.length, losses: tr.length - w.length,
+      net_usd: pyRound(pySum(tr.map(function (t) { return t.net_pnl; })), 2), mean_r: tr.length ? pyRound(pySum(tr.map(function (t) { return t.r_multiple; })) / tr.length, 3) : null,
+      pf: gl > 0 ? pyRound(gp / gl, 2) : null, equity: pyRound(sim.account.equity, 2) });
+    sim.positions.forEach(function (p) { open.push({ source: 'sombra', key: key, side: p.side, entry_ts: p.entry_ts, entry_price: pyRound(p.entry_price, 2), stop: pyRound(p.stop, 2), target: pyRound(p.target, 2), units: p.units, risk_usd: pyRound(p.risk_usd, 2) }); });
+    tr.forEach(function (t) { closed.push({ source: 'sombra', key: key, side: t.side, entry_ts: t.entry_ts, entry_price: pyRound(t.entry_price, 2), exit_ts: t.exit_ts, exit_price: pyRound(t.exit_price, 2), reason: t.exit_reason, net_usd: pyRound(t.net_pnl, 2), r: pyRound(t.r_multiple, 3), costs_usd: pyRound(t.spread_cost + t.slippage_cost + t.commission - t.swap, 2) }); });
+  });
+  var by = {};
+  tracker.records.forEach(function (r) {
+    var b = by[r.strategy] || (by[r.strategy] = { source: 'rechazos', key: r.strategy, label: _stLabel(r.strategy), open: 0, closed: 0, wins: 0, losses: 0, sum_r: 0, pending: 0, expired: 0 });
+    if (r.status === 'abierta') { b.open++; open.push({ source: 'rechazos', key: r.strategy, side: r.side, entry_ts: r.entry_ts, entry_price: pyRound(r.entry_price, 2), stop: pyRound(r.stop, 2), target: pyRound(r.target, 2), blocked_by: (r.effective_codes || []).join(', ') || 'validación' }); }
+    else if (r.status === 'cerrada') { b.closed++; b.sum_r += r.r; if (r.r > 0) b.wins++; else b.losses++;
+      closed.push({ source: 'rechazos', key: r.strategy, side: r.side, entry_ts: r.entry_ts, entry_price: pyRound(r.entry_price, 2), exit_ts: r.exit_ts, exit_price: pyRound(r.exit_price, 2), reason: r.exit_reason, net_usd: pyRound(r.r * riskUsd, 2), r: pyRound(r.r, 3), blocked_by: (r.effective_codes || []).join(', ') || 'validación' }); }
+    else if (r.status === 'pendiente') b.pending++; else b.expired++;
+  });
+  Object.keys(by).forEach(function (k) { var b = by[k]; b.net_usd = pyRound(b.sum_r * riskUsd, 2); b.mean_r = b.closed ? pyRound(b.sum_r / b.closed, 3) : null; delete b.sum_r; rows.push(b); });
+  closed.sort(function (a, b) { return b.exit_ts - a.exit_ts; });
+  var tot = function (src) { var rs = rows.filter(function (r) { return r.source === src; }); return { closed: pySum(rs.map(function (r) { return r.closed; })), open: pySum(rs.map(function (r) { return r.open; })), net_usd: pyRound(pySum(rs.map(function (r) { return r.net_usd || 0; })), 2) }; };
+  return { risk_usd: pyRound(riskUsd, 2), rows: rows, open: open, closed: closed.slice(0, 120), totals: { sombra: tot('sombra'), rechazos: tot('rechazos') },
+    note: 'Simulación separada de la cuenta principal. Entradas sólo con el primer precio posterior a la decisión (sin precios pasados); resultados netos de spread, comisión, deslizamiento y swap. En el seguimiento de rechazos, USD = R × riesgo planificado de USD ' + pyFmt(riskUsd, '.2f') + ' por operación.' };
+}
+/** Promoción por prueba en vivo: una candidata elegible pasa a la cuenta principal sólo con evidencia NUEVA y significativa. */
+var PROMOTION_RULE = Object.freeze({ min_n: 40, min_exp: 0.05, min_pf: 1.15, max_dd_r: 12, alpha: 0.05 });
+function promotionCheck(shadows, eligible) {
+  var rows = {}, pv = {};
+  (eligible || []).forEach(function (k) {
+    var sim = shadows[k]; if (!sim) return;
+    var tr = sim.trades, m = computeMetrics(tr, sim.account.initial);
+    var d = tr.length ? describeRecords(tr.map(function (t) { return { decided_at: t.entry_ts, r: t.r_multiple }; })) : { p_pos: 1 };
+    rows[k] = { n: m.trades, exp_r: m.expectancy_r, pf: m.profit_factor, dd_r: m.max_dd_r, p: d.p_pos }; pv[k] = d.p_pos;
+  });
+  var adj = holm(pv), best = null;
+  Object.keys(rows).forEach(function (k) {
+    var r = rows[k], R = PROMOTION_RULE;
+    r.p_holm = adj[k];
+    r.passed = r.n >= R.min_n && r.exp_r >= R.min_exp && (r.pf === Infinity || r.pf >= R.min_pf) && r.dd_r <= R.max_dd_r && adj[k] < R.alpha;
+    if (r.passed && (!best || r.exp_r > rows[best].exp_r)) best = k;
+  });
+  return { best: best, rows: rows };
+}
 function systemState(ctx, sim, active, degradedReason) {
   if (ctx.operational_error || !ctx.data_ok) return { state: 'DETENIDO', reason: ctx.operational_error || ctx.data_issues.join('; ') };
   if (sim.guard.kill_switch) return { state: 'DETENIDO', reason: 'Interruptor manual activado' };
@@ -168,7 +214,7 @@ function buildSnapshot(o) {
   var charts = {}, posd = main.position ? _posDict(main.position) : null;
   ['M15', 'H1', 'H4', 'D1'].forEach(function (tf) { charts[tf] = chartBlock(fs, tf, i, mainTrades, posd); });
   var shadowMetrics = {}; Object.keys(o.shadows).forEach(function (k) { shadowMetrics[k] = cleanMetrics(computeMetrics(o.shadows[k].trades, o.shadows[k].account.initial)); });
-  return {
+  var snap = {
     version: GI_VERSION, simulation_only: SIMULATION_ONLY, generated_at: Math.trunc(now || nowSec()), mode: o.mode, source: o.source,
     provenance: provenanceBlock(fs, o.fetch_log), credits: o.credits === undefined ? null : o.credits, notes: o.notes || [], period: o.period || null,
     price: { last: pyRound(price, 2), ts: live.ts !== undefined ? live.ts : last.ts + 300, data_ts: last.ts, fetched_at: last.fetched_at, src: last.src,
@@ -183,6 +229,10 @@ function buildSnapshot(o) {
     signals: signals, trades: mainTrades.slice().reverse().slice(0, 200), shadow_trades: shadowTrades.slice(0, 200), shadow_metrics: shadowMetrics,
     decisions: tail.slice(0, 300), learning: o.learning || null
   };
+  if (o.experiments) snap.experiments = o.experiments;
+  if (o.research) snap.research = o.research;
+  if (o.promotion) snap.promotion = o.promotion;
+  return snap;
 }
 
 // ---------------------------------------------------------------- avisos por Telegram (notify.py)
@@ -357,6 +407,9 @@ function collectMessages(snap, newDecisions, shadows, state, now) {
   if (st.day && st.day !== day) {
     var dl = ['📅 Resumen del día ' + st.day];
     ['account', 'account_fractional'].forEach(function (k) { if (snap[k]) dl.push(accountLine(snap[k])); });
+    if (snap.experiments) { var T = snap.experiments.totals;
+      dl.push('🧪 Experimentos: sombras ' + T.sombra.closed + ' cerradas (' + pyFmt(T.sombra.net_usd, '+.2f') + ' USD) · rechazos seguidos ' + T.rechazos.closed + ' cerrados (' + pyFmt(T.rechazos.net_usd, '+.2f') + ' USD), netos de costos');
+      snap.experiments.rows.filter(function (r) { return r.closed; }).sort(function (a, b) { return (b.net_usd || 0) - (a.net_usd || 0); }).slice(0, 4).forEach(function (r) { dl.push('   ' + r.source + ' · ' + pySlice(r.label, 60) + ': ' + r.closed + ' ops, ' + pyFmt(r.net_usd || 0, '+.2f') + ' USD'); }); }
     msgs.push(dl.join('\n'));
   }
   st.day = day;
@@ -374,7 +427,8 @@ function collectMessages(snap, newDecisions, shadows, state, now) {
 
 // ---------------------------------------------------------------- paper trading (paper.py)
 var FUND_REFRESH = 15 * 60, ACCEPTED_VALIDATION = [REAL, EXTERNAL];
-function PaperTrader(settings, store, provider, fundRefresh, clock) {
+function PaperTrader(settings, store, provider, fundRefresh, clock, opts) {
+  this.opts = opts || {};
   if (store.purpose !== 'real') throw ProvenanceError("El paper trading sólo puede usar una base de propósito 'real'");
   this.s = settings; this.store = store; this.provider = provider; this.fund_refresh = fundRefresh; this.clock = clock || nowSec;
   this.journal = new Journal(store.add_decision.bind(store));
@@ -382,6 +436,12 @@ function PaperTrader(settings, store, provider, fundRefresh, clock) {
   if (Object.keys(val).length && ACCEPTED_VALIDATION.indexOf(val.data_kind) < 0) {
     this.journal.log(Math.trunc(this.clock()), 'BLOQUEO', 'sistema', "Validación ignorada: se hizo con datos '" + pyStr(val.data_kind) + "', no reales.");
     val = {};
+  }
+  var rel = this.opts.release;
+  if (!Object.keys(val).length && rel && rel.active && catalogStrategy(rel.active)) {
+    // Validación hecha por la investigación histórica con datos REALES (ver research/informe): mismo criterio riguroso
+    val = { data_kind: REAL, active: rel.active, source: 'investigación histórica ' + rel.data.first + ' → ' + rel.data.last,
+            reports: rel.evidence.map(function (e) { return { key: e.key, passed: true, label: _stLabel(e.key), out_of_sample: { expectancy_r: e.holdout.exp_r }, holdout: e.holdout, train: e.train }; }) };
   }
   this.validation_kind = val.data_kind === undefined ? null : val.data_kind;
   this.reports = val.reports || []; this.active = val.active === undefined ? null : val.active;
@@ -395,7 +455,9 @@ function PaperTrader(settings, store, provider, fundRefresh, clock) {
   if (store.get('experiments')) this.tracker.load_dict(store.get('experiments'));
   this.frac.on_reject = this.tracker.on_reject.bind(this.tracker);
   this.shadows = {};
-  ALL_STRATEGIES.forEach(function (s) {
+  var shadowList = ALL_STRATEGIES.slice();
+  ((rel && rel.shadows) || []).forEach(function (k) { var s = catalogStrategy(k); if (s && shadowList.indexOf(s) < 0) shadowList.push(s); });
+  shadowList.forEach(function (s) {
     var sim = new Simulator('sombra:' + s.key, L, FRACTIONAL_INSTRUMENT, C, { journal: new Journal(null, 300), log_rejections: false, exit_lead_sec: 1800 });
     var saved = store.get('sim_shadow_' + s.key);
     if (saved) sim.load_dict(saved);
@@ -464,9 +526,9 @@ PaperTrader.prototype.cycle = function () {
   var kill = !!this.store.get('kill_switch', false);
   [this.main, this.frac].forEach(function (sim) { sim.guard.kill_switch = kill; });
   var mainRunners = this.active
-    ? [this.main, this.frac].map(function (sim) { return Runner(BY_KEY[self.active], sim, { validated: true, degraded: self.degraded }); })
+    ? [this.main, this.frac].map(function (sim) { return Runner(catalogStrategy(self.active), sim, { validated: true, degraded: self.degraded }); })
     : [this.main, this.frac].reduce(function (acc, sim) { return acc.concat(ALL_STRATEGIES.map(function (s) { return Runner(s, sim, { validated: false }); })); }, []);
-  var shadowRunners = Object.keys(this.shadows).map(function (k) { return Runner(BY_KEY[k], self.shadows[k], { experimental: true }); });
+  var shadowRunners = Object.keys(this.shadows).map(function (k) { return Runner(catalogStrategy(k), self.shadows[k], { experimental: true }); });
   var ctxBuilder = this._context(now, issues, opError, fs);
   var engine = new Engine(mainRunners.concat(shadowRunners), ctxBuilder,
     function (ts) { return fundBlackout(self.fund, ts, self.s.news_blackout_minutes)[0]; }, [this.tracker]);
@@ -483,6 +545,19 @@ PaperTrader.prototype.cycle = function () {
   } catch (e4) {
     opError = 'error interno: ' + e4.message;
     this.journal.log(now, 'BLOQUEO', 'sistema', 'Error interno, nuevas entradas detenidas: ' + e4.message, { trace: String(e4.stack || '').slice(-800) });
+  }
+  var relP = this.opts.release;
+  if (!this.active && relP && relP.eligible && relP.eligible.length) {
+    var pc = promotionCheck(this.shadows, relP.eligible);
+    this.promotion = pc;
+    if (pc.best) {
+      var pr = pc.rows[pc.best];
+      this.active = pc.best; this.validation_kind = REAL; this.baseline = pr.exp_r;
+      this.reports = [{ key: pc.best, passed: true, label: _stLabel(pc.best), out_of_sample: { expectancy_r: pr.exp_r }, forward: pr }];
+      this.store.put('validation', { data_kind: REAL, active: pc.best, source: 'prueba en vivo en cuenta sombra (datos nuevos)', reports: this.reports, ts: now });
+      this.journal.log(now, 'ESTRATEGIA', pc.best, 'Estrategia VALIDADA con datos nuevos en vivo (' + pr.n + ' operaciones, ' + pyFmt(pr.exp_r, '+.2f') +
+        ' R, PF ' + pyFmt(pr.pf, '.2f') + ', p corregido ' + pyFmt(pr.p_holm, '.3f') + '). Pasa a la cuenta principal desde el próximo ciclo, con las mismas protecciones de riesgo.');
+    }
   }
   if (this.active) {
     var was = this.degraded, dg = degradation(this.main.trades.length ? this.main.trades : this.frac.trades, this.baseline);
@@ -505,15 +580,18 @@ PaperTrader.prototype.cycle = function () {
   var snap = buildSnapshot({ mode: 'paper', source: 'Twelve Data (XAU/USD)', fs: fs, main: this.main, frac: this.frac, active: this.active,
     reports: this.reports, shadows: this.shadows, ctx: ctxNow, journal_tail: this.store.decisions(300),
     fundamentals: fundToDict(this.fund, now, this.s.news_blackout_minutes), now: now, live: this.live, degraded_reason: this.degraded_reason,
-    notes: notes, fetch_log: this.store.fetch_log(30), credits: meter ? meter.status() : null, learning: learning });
+    notes: notes, fetch_log: this.store.fetch_log(30), credits: meter ? meter.status() : null, learning: learning,
+    experiments: this.opts.experiments ? experimentsBlock(this.shadows, this.tracker, this.frac.guard.per_trade_usd(this.frac.account)) : null,
+    promotion: this.promotion || null,
+    research: this.opts.release ? { data: this.opts.release.data, eligible: this.opts.release.eligible, rule: PROMOTION_RULE, active: this.opts.release.active, validated: this.opts.release.validated, shadows: this.opts.release.shadows, evidence: this.opts.release.evidence, report: this.opts.release.report } : null });
   this.store.put('snapshot', snap);
   return snap;
 };
 
 /** Un ciclo completo (equivale a run_cycle_once de Python). telegram: {enabled, send(text)->bool}. */
-function runCycleOnce(settings, store, provider, telegram, clock, fundRefresh) {
+function runCycleOnce(settings, store, provider, telegram, clock, fundRefresh, opts) {
   var now = Math.trunc(clock());
-  var trader = new PaperTrader(settings, store, provider, fundRefresh, clock);
+  var trader = new PaperTrader(settings, store, provider, fundRefresh, clock, opts);
   trader.h1_next = store.get('h1_next', 0);
   var fc = store.get('fund_cache');
   if (fc && now - (fc.updated || 0) < FUND_REFRESH) { trader.fund = FundamentalSnapshot(fc); trader.fund_next = fc.updated + FUND_REFRESH; }
