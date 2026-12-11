@@ -1,0 +1,9 @@
+GOLD INTELLIGENCE · Laboratorio histórico (simulación)
+165 variantes · 2025-01-22 → 2026-12-11
+Validadas: ninguna
+Familias que pasan walk-forward: RU, TS, ORB, NR, VB
+Mejor familia fuera de muestra: Ruptura de N velas (0.5608 R, 80 ops)
+Sobreajuste del conjunto (PBO): 0.131
+Ruptura de N velas (NO VALIDADA): capital para ARS 100.000/día USD 229.037
+Momentum diario (serie temporal) (NO VALIDADA): capital para ARS 100.000/día USD 2.862.062
+Estacionalidad por sesión (NO VALIDADA): capital para ARS 100.000/día USD 1.970.150
