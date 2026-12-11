@@ -147,7 +147,7 @@ function blockLow(ret, B = 2000, block = 5) {
 }
 
 // ------------------------------------------------------------------ informe legible
-const fmt = (x, d = 2) => (x === null || x === undefined ? '—' : Number.isFinite(x) ? x.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d }) : String(x));
+const fmt = (x, d = 2) => (Number.isFinite(x) ? x.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—');
 const pct = x => fmt(x * 100, 1) + ' %';
 export function toMarkdown(R) {
   const L = [];
