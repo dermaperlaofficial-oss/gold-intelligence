@@ -14,6 +14,7 @@ const manifest = {
     'https://www.googleapis.com/auth/drive.file',                // SÓLO los archivos que crea el propio script
     'https://www.googleapis.com/auth/userinfo.email'             // verificar que el panel lo abre la cuenta dueña
   ],
+  dependencies: { enabledAdvancedServices: [{ userSymbol: 'Drive', serviceId: 'drive', version: 'v3' }] },
   webapp: { executeAs: 'USER_DEPLOYING', access: 'MYSELF' }
 };
 fs.writeFileSync(new URL('appsscript.json', dist), JSON.stringify(manifest, null, 2) + '\n');

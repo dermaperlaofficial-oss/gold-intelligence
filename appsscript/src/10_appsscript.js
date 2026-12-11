@@ -67,24 +67,35 @@ function driveFind_(name) {
   }
   return null;
 }
+function driveErr_(what, name, r) {
+  var code = r.getResponseCode(), reason = '', msg = '';
+  try { var e = JSON.parse(r.getContentText()).error || {}; reason = (e.errors && e.errors[0] && e.errors[0].reason) || e.status || ''; msg = e.message || ''; } catch (x) {}
+  var hint = '';
+  if (/accessNotConfigured|SERVICE_DISABLED|has not been used|is disabled/i.test(reason + ' ' + msg))
+    hint = ' → La API de Drive está apagada en el proyecto. Solución: en el editor, Servicios (+) → Drive API → Agregar, y volvé a ejecutar.';
+  else if (/insufficient|scope|PERMISSION_DENIED/i.test(reason + ' ' + msg))
+    hint = ' → Falta el permiso de archivos de Drive. Ejecutá de nuevo desde el editor y marcá todas las casillas al autorizar.';
+  return new Error('Drive: no se pudo ' + what + ' ' + name + ' (HTTP ' + code + (reason ? ', ' + reason : '') + ')' + hint +
+    (msg && !hint ? ' Detalle: ' + redact_(msg).slice(0, 160) : ''));
+}
 function driveWrite_(name, text) {
   var gz = Utilities.gzip(Utilities.newBlob(text, 'application/json'), name).getBytes(), id = driveFind_(name), auth = { Authorization: 'Bearer ' + driveToken_() };
   if (!id) {
     var c = http_('https://www.googleapis.com/drive/v3/files', { method: 'post', contentType: 'application/json', headers: auth,
       payload: JSON.stringify({ name: name, mimeType: 'application/gzip', description: 'GOLD INTELLIGENCE (simulación). No editar.' }) });
-    if (c.getResponseCode() !== 200) throw new Error('Drive: no se pudo crear ' + name + ' (HTTP ' + c.getResponseCode() + ')');
+    if (c.getResponseCode() !== 200) throw driveErr_('crear', name, c);
     id = JSON.parse(c.getContentText()).id;
     props_().setProperty('DRIVE_ID_' + name, id);
   }
   var u = http_('https://www.googleapis.com/upload/drive/v3/files/' + id + '?uploadType=media', { method: 'patch', contentType: 'application/gzip', headers: auth, payload: gz });
-  if (u.getResponseCode() !== 200) throw new Error('Drive: no se pudo guardar ' + name + ' (HTTP ' + u.getResponseCode() + ')');
+  if (u.getResponseCode() !== 200) throw driveErr_('guardar', name, u);
   return gz.length;
 }
 function driveRead_(name) {
   var id = driveFind_(name);
   if (!id) return null;
   var r = http_('https://www.googleapis.com/drive/v3/files/' + id + '?alt=media', { headers: { Authorization: 'Bearer ' + driveToken_() } });
-  if (r.getResponseCode() !== 200) throw new Error('Drive: no se pudo leer ' + name + ' (HTTP ' + r.getResponseCode() + ')');
+  if (r.getResponseCode() !== 200) throw driveErr_('leer', name, r);
   return Utilities.ungzip(r.getBlob().setContentType('application/x-gzip')).getDataAsString();
 }
 function loadStore_() { var t = driveRead_(STATE_NAME); return new Store(t ? JSON.parse(t) : null, 'real'); }
