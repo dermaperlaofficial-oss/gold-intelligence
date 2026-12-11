@@ -5,7 +5,7 @@
  * 00_py.js — utilidades que reproducen EXACTAMENTE el comportamiento numérico de Python
  * (redondeo bancario sobre el valor binario exacto, formatos f/%/g, división entera, fechas UTC).
  */
-var GI_VERSION = '0.4.2-js';
+var GI_VERSION = '0.4.3-js';
 
 // ---------------------------------------------------------------- valor decimal exacto de un double
 function _exactDecimal(x) {
