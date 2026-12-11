@@ -10,7 +10,7 @@ import { rng } from './sim.mjs';
 
 const PROGRAMS = ['FTMO-2S', 'FTMO-1S', '5ERS-HS', 'FN-2S'], RISKS = [0.25, 0.5, 1.0], SIZE = 100000;
 
-export function runReal(D, { holdoutStart, topN = 20, perms = 200, stepDays = 7, log = () => {} } = {}) {
+export function runReal(D, { holdoutStart, topN = 20, perms = 300, stepDays = 7, log = () => {} } = {}) {
   const t0 = D.ts[0], tEnd = D.ts[D.n - 1] + 300, tH = holdoutStart ?? tEnd - 182 * 86400, F = frames(D), cache = {};
   const V = adaptiveCatalog();
   log(`${V.length} variantes adaptativas · desarrollo ${iso(t0)} → ${iso(tH)} · reserva hasta ${iso(tEnd)}`);
@@ -29,12 +29,17 @@ export function runReal(D, { holdoutStart, topN = 20, perms = 200, stepDays = 7,
         if (!best || rate > best.rate) best = { v, rate, starts };
       }
       if (!best) continue;
-      // nulo por permutación: mismas entradas y salidas, dirección al azar (si la "ventaja" fuera azar + reglas)
+      // nulo por permutación que REPITE la selección: a cada variante preseleccionada se le asigna dirección al azar
+      // (mismas entradas, salidas y costos) y se toma la MEJOR tasa de aprobación, como hicimos con las reales.
       const nullRates = [];
       for (let p = 0; p < perms; p++) {
-        const flip = best.v.trades.filter(t => t.ts < tH).map(t => (r() < 0.5 ? t : { ...t, side: -t.side, pnlOz: -t.pnlOz - 2 * 0.07, r: (-t.pnlOz - 2 * 0.07) / t.riskOz }));
-        const s = rollingStarts(D, flip, cfg, SIZE, guard, { from: t0 + 60 * 86400, to: tH - 30 * 86400, stepDays });
-        nullRates.push(s.filter(x => x.passed).length / Math.max(1, s.length));
+        let mx = 0;
+        for (const v of pre) {
+          const flip = v.trades.filter(t => t.ts < tH).map(t => (r() < 0.5 ? t : { ...t, side: -t.side, pnlOz: -t.pnlOz - 2 * 0.07, r: (-t.pnlOz - 2 * 0.07) / t.riskOz }));
+          const s = rollingStarts(D, flip, cfg, SIZE, guard, { from: t0 + 60 * 86400, to: tH - 30 * 86400, stepDays });
+          mx = Math.max(mx, s.filter(x => x.passed).length / Math.max(1, s.length));
+        }
+        nullRates.push(mx);
       }
       const pNull = (nullRates.filter(x => x >= best.rate).length + 1) / (perms + 1);
       const hold = rollingStarts(D, best.v.trades, cfg, SIZE, guard, { from: tH, to: tEnd - 20 * 86400, stepDays });
