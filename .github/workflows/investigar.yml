@@ -1,0 +1,77 @@
+name: Investigación histórica (prueba del software)
+# Prueba y valida las estrategias del proyecto con datos históricos (backtesting): uso de "testing" del software.
+# Los datos de mercado se guardan CIFRADOS (rama "datos") y se reutilizan sin volver a gastar créditos.
+# El informe publicado (rama "investigacion") contiene sólo estadísticas agregadas: sin precios ni claves.
+on:
+  workflow_dispatch:
+    inputs:
+      autorizacion:
+        description: "Escribí AUTORIZO sólo si hace falta descargar datos (consume créditos de Twelve Data)"
+        required: false
+        default: ""
+      max_creditos:
+        description: "Tope de créditos para la descarga (máximo 35)"
+        required: false
+        default: "35"
+      meses:
+        description: "Meses de historia"
+        required: false
+        default: "24"
+permissions:
+  contents: write
+concurrency:
+  group: investigacion
+  cancel-in-progress: false
+jobs:
+  investigar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PANEL_KEY: ${{ secrets.PANEL_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Instalar dependencias del servidor (versión fijada)
+        run: pip install --no-cache-dir -r requirements-servidor.txt
+      - name: Recuperar datos históricos cifrados (si existen)
+        run: |
+          mkdir -p data out
+          if git fetch -q --depth=1 origin datos 2>/dev/null; then
+            git show origin/datos:m5.json.enc > data/m5.json.enc
+            python -m goldintel abrir data/m5.json.enc data/m5.json
+            echo "Datos reutilizados: 0 créditos."
+          fi
+      - name: Descargar datos reales (sólo con AUTORIZO y si faltan)
+        env:
+          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
+          AUT: ${{ inputs.autorizacion }}
+        run: |
+          if [ -f data/m5.json ]; then exit 0; fi
+          if [ "$AUT" != "AUTORIZO" ]; then echo "No hay datos guardados y falta AUTORIZO: no se descarga nada."; exit 1; fi
+          node appsscript/research/download.mjs data/m5.json "${{ inputs.meses }}" "${{ inputs.max_creditos }}"
+          python -m goldintel sellar data/m5.json data/m5.json.enc
+          mkdir -p /tmp/datos && cp data/m5.json.enc /tmp/datos/ && cd /tmp/datos
+          git init -q -b datos && git config user.name "gold-intelligence-bot" && git config user.email "gold-intelligence-bot@users.noreply.github.com"
+          git add m5.json.enc && git commit -q -m "datos históricos cifrados $(date -u +%F)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" datos
+      - name: Investigar (sin red)
+        run: |
+          node appsscript/tools/build.mjs
+          node appsscript/research/research.mjs data/m5.json out
+      - name: Publicar informe agregado
+        run: |
+          mkdir -p /tmp/inv && cp out/informe.json out/informe.md /tmp/inv/ && cd /tmp/inv
+          git init -q -b investigacion && git config user.name "gold-intelligence-bot" && git config user.email "gold-intelligence-bot@users.noreply.github.com"
+          git add . && git commit -q -m "informe $(date -u +%FT%TZ)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" investigacion
+      - name: Avisar por Telegram
+        if: ${{ env.TELEGRAM_BOT_TOKEN != '' }}
+        run: |
+          node -e 'const t=require("fs").readFileSync("out/resumen.txt","utf8");fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:process.env.TELEGRAM_CHAT_ID,text:t})}).then(r=>console.log("Telegram",r.status))'

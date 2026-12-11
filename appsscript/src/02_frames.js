@@ -95,7 +95,7 @@ function Frame(name, candles) {
   this.atr14 = atr(this.h, this.l, this.c, 14);
   this.atr_slow = ema(this.atr14, 100);
   this.atr_ratio = ratio(this.atr14, this.atr_slow);
-  this.rsi14 = rsi(this.c, 14);
+  this.rsi14 = rsi(this.c, 14); this.rsi2 = rsi(this.c, 2);
   var dc = donchianPrev(this.h, this.l, 20); this.dch20 = dc[0]; this.dcl20 = dc[1];
   this.length = candles.length;
 }
