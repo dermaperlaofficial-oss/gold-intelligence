@@ -1,8 +1,11 @@
 name: Laboratorio de fondeo (simulación)
-# PARA INSTALAR MÁS ADELANTE, sólo con autorización: copiar a .github/workflows/ de la rama que se elija.
+# Corre sólo en la rama "fondeo" (autorizado el 11/12/2026). No toca main ni el bot activo.
 # Usa los datos reales YA guardados y cifrados (rama "datos"): 0 créditos. No toca el bot activo.
 on:
   workflow_dispatch:
+  push:
+    branches: [fondeo]
+    paths: ['prop/**', '.github/workflows/fondeo.yml']
 permissions:
   contents: write
 concurrency:
@@ -14,6 +17,8 @@ jobs:
     timeout-minutes: 180
     env:
       PANEL_KEY: ${{ secrets.PANEL_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,10 +35,14 @@ jobs:
           git show origin/datos:m5.json.enc > data/m5.json.enc
           python -m goldintel abrir data/m5.json.enc data/m5.json
       - name: Validación de fondeo con velas reales
-        run: node prop/run_real.mjs data/m5.json out-prop
+        run: node prop/run_real.mjs data/m5.json out-prop && node prop/summary_real.mjs out-prop
       - name: Publicar sólo estadísticas agregadas
         run: |
-          mkdir -p /tmp/f && cp out-prop/fondeo_real.json prop/PROTOCOLO_FONDEO.md /tmp/f/ && cd /tmp/f
+          mkdir -p /tmp/f && cp out-prop/fondeo_real.json out-prop/fondeo_real.md out-prop/fondeo_resumen.txt prop/PROTOCOLO_FONDEO.md /tmp/f/ && cd /tmp/f
           git init -q -b fondeo-resultados && git config user.name "gold-intelligence-bot" && git config user.email "gold-intelligence-bot@users.noreply.github.com"
           git add . && git commit -q -m "fondeo $(date -u +%FT%TZ)"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" fondeo-resultados
+      - name: Avisar por Telegram
+        if: ${{ env.TELEGRAM_BOT_TOKEN != '' }}
+        run: |
+          node -e 'const t=require("fs").readFileSync("out-prop/fondeo_resumen.txt","utf8");fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:process.env.TELEGRAM_CHAT_ID,text:t})}).then(r=>console.log("Telegram",r.status))'

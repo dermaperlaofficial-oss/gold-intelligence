@@ -10,6 +10,16 @@ import { rng } from './sim.mjs';
 
 const PROGRAMS = ['FTMO-2S', 'FTMO-1S', '5ERS-HS', 'FN-2S'], RISKS = [0.25, 0.5, 1.0], SIZE = 100000;
 
+/** Economía de evaluaciones reales iniciadas en distintas fechas (dentro del horizonte de los datos). */
+function startsEconomics(starts, fee, refund) {
+  const m = a => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null), med = a => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
+  const passed = starts.filter(s => s.passed), paid = starts.filter(s => s.firstPayoutDays !== null);
+  const net = starts.map(s => s.payouts + (refund && s.payouts > 0 ? fee : 0) - fee);
+  return { starts: starts.length, pass_rate: starts.length ? passed.length / starts.length : null, days_to_pass_median: med(passed.map(s => s.days)),
+    payout_rate: starts.length ? paid.length / starts.length : null, days_to_first_payout_median: med(paid.map(s => s.firstPayoutDays)),
+    funded_lost_rate: passed.length ? passed.filter(s => s.fundedLost).length / passed.length : null, net_mean_per_start: m(net), fee };
+}
+
 export function runReal(D, { holdoutStart, topN = 20, perms = 300, stepDays = 7, log = () => {} } = {}) {
   const t0 = D.ts[0], tEnd = D.ts[D.n - 1] + 300, tH = holdoutStart ?? tEnd - 182 * 86400, F = frames(D), cache = {};
   const V = adaptiveCatalog();
@@ -43,7 +53,8 @@ export function runReal(D, { holdoutStart, topN = 20, perms = 300, stepDays = 7,
       }
       const pNull = (nullRates.filter(x => x >= best.rate).length + 1) / (perms + 1);
       const hold = rollingStarts(D, best.v.trades, cfg, SIZE, guard, { from: tH, to: tEnd - 20 * 86400, stepDays });
-      out.push({ program: pid, risk_pct: riskPct, variant: best.v.key, label: best.v.label, dev_pass_rate: best.rate, null_mean: nullRates.reduce((s, x) => s + x, 0) / perms, p_vs_null: pNull,
+      const econ = startsEconomics(hold, cfg.fees[SIZE], cfg.refund), econDev = startsEconomics(best.starts, cfg.fees[SIZE], cfg.refund);
+      out.push({ econ_holdout: econ, econ_dev: econDev, program: pid, risk_pct: riskPct, variant: best.v.key, label: best.v.label, dev_pass_rate: best.rate, null_mean: nullRates.reduce((s, x) => s + x, 0) / perms, p_vs_null: pNull,
         holdout_pass_rate: hold.filter(s => s.passed).length / Math.max(1, hold.length), holdout_starts: hold.length, holdout: hold, dev_starts: best.starts.length });
       log(`${pid} ${riskPct}%: ${best.v.key} aprueba ${(best.rate * 100).toFixed(0)} % en desarrollo (azar ${(out[out.length - 1].null_mean * 100).toFixed(0)} %, p=${pNull.toFixed(3)}) · reserva ${(out[out.length - 1].holdout_pass_rate * 100).toFixed(0)} %`);
     }

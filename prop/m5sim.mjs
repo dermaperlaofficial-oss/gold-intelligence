@@ -27,7 +27,7 @@ export function runAccount(D, trades, cfg, size, guard, { tStart, stage = 0, lot
     if (tr.ts < tStart) continue;
     if (acc.status !== 'activa') break;
     acc.mark(tr.ts, 0);
-    if (acc.funded) ev.payouts += acc.payout(tr.ts);
+    if (acc.funded) { const pay = acc.payout(tr.ts); if (pay) { ev.payouts += pay; ev.firstPayoutT ??= tr.ts; } }
     const blockNews = acc.funded ? cfg.funded.newsBlock : !!cfg.newsAllPhases;
     if (blockNews && (newsWindow(tr.ts) || newsWindow(tr.xts))) { skip('noticia'); continue; }
     const g = guard.fixedOz ? { usd: guard.fixedOz * tr.riskOz, why: '' } : guardSize(acc, guard);
@@ -65,7 +65,9 @@ export function rollingStarts(D, trades, cfg, size, guard, { from, to, stepDays 
   const res = [];
   for (let t = from; t < to; t += stepDays * 86400) {
     const ev = runAccount(D, trades, cfg, size, guard, { tStart: t });
+    const fundedLost = ev.fundedAt !== null && ev.end.status !== 'activa';
     res.push({ start: new Date(t * 1000).toISOString().slice(0, 10), passed: ev.fundedAt !== null, days: ev.fundedAt ? (ev.fundedAt - t) / 86400 : null,
+      firstPayoutDays: ev.firstPayoutT ? (ev.firstPayoutT - t) / 86400 : null, fundedLost, fundedDays: ev.fundedAt ? ((fundedLost ? ev.end.t : D.ts[D.n - 1]) - ev.fundedAt) / 86400 : null,
       end: ev.end.status === 'activa' ? (ev.fundedAt ? 'fondeada, sigue activa' : 'sin resolver') : ev.end.reason + (ev.end.stage >= cfg.phases.length ? ' (ya fondeada)' : ''), payouts: ev.payouts, trades: ev.trades });
   }
   return res;
