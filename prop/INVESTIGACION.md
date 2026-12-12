@@ -19,6 +19,17 @@ marcado "verificar" debe confirmarse en la página oficial antes de comprar. Nin
    salieron del negocio FundingTicks (enero) y Seacrest (febrero), entre otras. True Forex Funds y The Funded Trader
    cerraron antes. Conviene empresas con muchos años y pagos verificables.
 
+## Verificado en fuentes oficiales (11/12/2026)
+- FTMO permite trading algorítmico y EAs si el trading es legítimo, replicable en cuentas reales y sin prácticas
+  prohibidas; límites: 200 órdenes abiertas y 2.000 posiciones por día; tope de capital si la misma estrategia (EA de
+  terceros) la usan otros. https://ftmo.com/en/faq/which-instruments-can-i-trade-and-what-strategies-am-i-allowed-to-use/
+- cTrader Cloud: en cuentas demo, 1 instancia y máximo 7 días seguidos (se reinicia); en cuentas reales, hasta 10 y 24/7.
+  https://help.ctrader.com/ctrader-algo/documentation/cloud-features/
+- Crear y compilar cBots: sólo cTrader Windows o Mac; el iPad puede abrir un .algo ya compilado e iniciarlo en la nube.
+  https://help.ctrader.com/ctrader-algo/faq/ · https://help.ctrader.com/ctrader-algo/web-algo/faq/
+- FTMO en iPad: app "FTMO" (prueba gratuita y seguimiento) y "FTMO Platform cTrader" (diseñada para iPad).
+  https://apps.apple.com/app/id1564950829 · https://apps.apple.com/cz/app/ftmo-platform-ctrader/id1530411160
+
 ## Comparativa (programas compatibles con cTrader)
 
 | empresa / programa | objetivos | pérdida diaria | pérdida máxima | días mín. | tarifa 100k | reparto | EAs | notas |

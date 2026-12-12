@@ -3,6 +3,8 @@ import fs from 'node:fs';
 const dir = process.argv[2] || 'out-prop';
 const S = JSON.parse(fs.readFileSync(`${dir}/fondeo_escenarios.json`, 'utf8'));
 const A = JSON.parse(fs.readFileSync(`${dir}/fondeo_azar.json`, 'utf8'));
+const RR = fs.existsSync(`${dir}/fondeo_real.json`) ? JSON.parse(fs.readFileSync(`${dir}/fondeo_real.json`, 'utf8')) : null;
+const RS = fs.existsSync(`${dir}/fondeo_reserva.json`) ? JSON.parse(fs.readFileSync(`${dir}/fondeo_reserva.json`, 'utf8')) : null;
 const n = (x, d = 0) => (x === null || x === undefined || !Number.isFinite(x) ? '—' : x.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d }));
 const p = x => (x === null || x === undefined ? '—' : n(x * 100, 0) + ' %');
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -24,6 +26,18 @@ let azar = `<div class="tw"><table><tr><th>programa</th><th>riesgo</th><th>mejor
 for (const r of A.results) azar += `<tr><td>${r.program}</td><td>${n(r.risk_pct, 2)} %</td><td>${esc(r.variant)}</td><td>${p(r.dev_pass_rate)}</td><td>${p(r.null_mean)}</td><td>${n(r.p_holm, 2)}</td><td>${p(r.holdout_pass_rate)}</td></tr>`;
 azar += '</table></div>';
 
+let real = '<p>No disponible.</p>';
+if (RR) {
+  real = `<div class="tw"><table><tr><th>programa</th><th>riesgo</th><th>variante elegida (sólo desarrollo)</th><th>aprueba en desarrollo</th><th>mejor de 20 al azar</th><th>p corregido</th><th>días hasta aprobar (desarrollo)</th><th>1.er retiro (días)</th><th>aprueba en la reserva</th></tr>`;
+  for (const r of RR.results) real += `<tr><td>${r.program}</td><td>${n(r.risk_pct, 2)} %</td><td>${esc(r.variant)} ${esc(r.label)}</td><td>${p(r.dev_pass_rate)}</td><td>${p(r.null_mean)}</td><td>${n(r.p_holm, 2)}</td><td>${n(r.econ_dev.days_to_pass_median)}</td><td>${n(r.econ_dev.days_to_first_payout_median)}</td><td>${p(r.holdout_pass_rate)} de ${r.holdout_starts}</td></tr>`;
+  real += '</table></div>';
+  if (RS) {
+    real += `<h3>Reserva: cuánto avanzó cada evaluación hasta el final de los datos</h3><div class="tw"><table><tr><th>programa</th><th>riesgo</th><th>evaluaciones</th><th>días disponibles (mediana)</th><th>resultado medio al final</th><th>con ganancia</th><th>peor</th></tr>`;
+    for (const r of RS.results) { const h = r.holdout; if (!h || !h.length) continue; const rets = h.map(x => x.ret).sort((a, b) => a - b), av = h.map(x => x.availDays).sort((a, b) => a - b);
+      real += `<tr><td>${r.program}</td><td>${n(r.risk_pct, 2)} %</td><td>${h.length}</td><td>${n(av[Math.floor(av.length / 2)])}</td><td>${n(rets.reduce((a, b) => a + b, 0) / rets.length * 100, 1)} %</td><td>${p(rets.filter(x => x > 0).length / rets.length)}</td><td>${n(rets[0] * 100, 1)} %</td></tr>`; }
+    real += '</table></div>';
+  }
+}
 const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GOLD INTELLIGENCE · Investigación de fondeo</title>
 <style>
@@ -40,12 +54,14 @@ code{background:rgba(127,127,127,.15);padding:1px 4px;border-radius:4px;font-siz
 </style></head><body><main>
 <p class="note">GOLD INTELLIGENCE · Simulación · ${new Date(S.generated_at).toLocaleDateString('es-AR')}</p>
 <h1>Cuentas de fondeo para XAU/USD: qué es realmente posible</h1>
-<p class="lead">Ninguna estrategia está validada para fondeo, así que <b>no habilité operaciones</b>. El laboratorio de fondeo está
-construido y probado, y deja listo el último paso: correrlo con las velas reales cuando lo autorices.</p>
+<p class="lead">Corrí la validación con las velas reales y <b>ninguna estrategia quedó respaldada para fondeo</b>. No habilité operaciones
+ni preparé una prueba gratuita con una estrategia sin evidencia. El laboratorio queda funcionando para repetir la prueba con datos nuevos.</p>
 
-<div class="box bad"><b>Bloqueo principal.</b> Las velas reales están cifradas en GitHub y sólo se pueden abrir allí. Con tus límites
-(no subir cambios, no tocar main) no pude correr la validación con datos reales: hoy los resultados económicos son
-<b>escenarios</b> construidos con estadísticas reales del laboratorio anterior, no una validación nueva.</div>
+<div class="box bad"><b>Validación con velas reales (24 meses, 340 estrategias, 4 programas, 3 niveles de riesgo): ninguna candidata.</b>
+Las mejores aprueban 70–97 % de las evaluaciones en el período de desarrollo, pero la mejor de 20 estrategias con dirección
+al azar aprueba 24–68 % en el mismo período: la diferencia no es significativa (p corregido 0,16–1). En los últimos 6 meses
+ninguna evaluación llegó al objetivo, y la estrategia más elegida (ruptura de 20 velas H1 con filtro de tendencia) terminó
+perdiendo en promedio entre 2 % y 3,6 % de la cuenta, con sólo un tercio de las evaluaciones en ganancia.</div>
 
 <h2>1. Conclusión</h2>
 <ul>
@@ -53,6 +69,7 @@ construido y probado, y deja listo el último paso: correrlo con las velas reale
 <li><b>No resuelve la falta de ventaja comprobada.</b> Sin ventaja, casi siempre se pierde la tarifa (probabilidad de perder dinero entre 75 % y 100 %). En FundedNext 1-Step de 200k con 1 % de riesgo, el puro azar da un promedio positivo (+USD 529) con 75 % de probabilidad de perder: es una lotería, no una estrategia, y las empresas pueden considerarlo conducta prohibida.</li>
 <li><b>Con las cifras reales más honestas</b> (últimos 6 meses, no validadas), una cuenta de 100k daría de −USD 600 a +USD 10.000 por año, con 45–99 % de probabilidad de perder dinero según el riesgo. Para ARS 333.333/día (≈ USD ${n(S.goals_usd_year[1])} por año) harían falta entre 8 y 36 cuentas de 100k en el escenario central, y ninguna cantidad alcanza en el escenario pesimista.</li>
 <li><b>Con el escenario optimista</b> (la mejor familia elegida después de mirar: sesgo de selección) bastarían 3 cuentas de 100k, pero ese número no es evidencia.</li>
+<li><b>Datos reales</b>: las estrategias de ruptura con filtro de tendencia aprueban 70–97 % de las evaluaciones en el desarrollo, pero elegir la mejor entre 20 estrategias con dirección al azar ya da 24–68 %. La diferencia no es significativa, y en los últimos 6 meses ninguna evaluación llegó al objetivo.</li>
 <li><b>Advertencia clave del control al azar</b>: en un mercado sin ninguna ventaja, la mejor de 20 estrategias "aprueba" entre 33 % y 59 % de las evaluaciones en el backtest de desarrollo y 0 % en la reserva. Una tasa de aprobación así en un backtest no prueba nada.</li>
 </ul>
 
@@ -63,7 +80,7 @@ construido y probado, y deja listo el último paso: correrlo con las velas reale
 <tr><td>The5ers High Stakes</td><td>8 % + 5 %, 3 días con ganancia</td><td>5 % / 10 % estática</td><td>USD 545 (verificar)</td><td>80–100 %</td><td>sólo propios, con stop</td></tr>
 <tr><td>FundedNext Stellar 2-Step</td><td>8 % + 5 %, 5 días</td><td>5 % / 10 % estática</td><td>USD 549,99</td><td>80 % (+15 %)</td><td>sí; complemento pago &lt; 50k</td></tr>
 </table></div>
-<p class="note">Infraestructura sin computadora: sólo cTrader Cloud (gratis, 24/7, se inicia desde el celular). Requiere reescribir la estrategia como cBot en C#. FTMO tiene una cuenta de prueba gratuita de 14 días en cTrader para probar hacia adelante sin pagar. Riesgo de la industria: decenas de cierres por año.</p>
+<p class="note"><b>Verificado en fuentes oficiales:</b> FTMO permite trading algorítmico y EAs si el trading es legítimo y replicable, con límites de actividad (2.000 posiciones por día, 200 órdenes abiertas) y un tope de capital si la misma estrategia la usan otros. Gold se opera como materia prima. cTrader Cloud corre cBots gratis 24/7 y se inician desde la app de iPad, pero en cuentas demo admite 1 instancia que se detiene a los 7 días (hay que reiniciarla). <b>Crear y compilar un cBot sólo se puede en cTrader para Windows o Mac</b>; desde el iPad se puede abrir un archivo .algo ya compilado. La prueba gratuita de FTMO dura 14 días, se repite sin límite, funciona en cTrader y se gestiona desde la app de FTMO y la app FTMO Platform cTrader para iPad. Riesgo de la industria: decenas de cierres por año.</p>
 
 <h2>3. Laboratorio de fondeo</h2>
 <ul>
@@ -74,7 +91,10 @@ construido y probado, y deja listo el último paso: correrlo con las velas reale
 <li>Pruebas automáticas: 16 de reglas y simulación (incluida una operación que termina ganando pero viola la pérdida diaria por el flotante), más las del laboratorio.</li>
 </ul>
 
-<h2>4. Control: estrategias sobre un mercado al azar</h2>
+<h2>4. Validación con velas reales</h2>
+<p class="note">Evaluaciones de 100.000 iniciadas cada 7 días, vela a vela. Nulo: la mejor de las 20 preseleccionadas con dirección al azar (300 permutaciones). Holm sobre 12 combinaciones. La reserva ya había sido mirada: no es independiente.</p>
+${real}
+<h2>4b. Control: el mismo procedimiento sobre un mercado al azar</h2>
 <p class="note">Mismo procedimiento que se usará con datos reales, aplicado a un paseo aleatorio (no existe ninguna ventaja).</p>
 ${azar}
 
@@ -86,7 +106,7 @@ ${goals}
 <p class="note">Las cuentas se suponen independientes, pero con la misma estrategia ganarían y perderían juntas. Las empresas limitan el capital total por persona (verificar). El capital nominal no es capital propio: lo que se arriesga es la suma de tarifas.</p>
 
 <h2>6. Viabilidad</h2>
-<div class="box">Hoy <b>no es viable</b> sostener ARS 333.333/día con evidencia. Es <b>técnicamente posible</b> (cTrader Cloud, sin computadora) y <b>económicamente prometedor sólo si</b> aparece una ventaja real de al menos ~0,1 R por operación con frecuencia suficiente. Lo correcto es probar hacia adelante gratis antes de pagar cualquier evaluación.</div>
+<div class="box">Hoy <b>no es viable</b>: no hay una estrategia que supere las evaluaciones mejor que el azar con datos reales, y ARS 333.333/día no está sustentado. Es <b>técnicamente posible</b> automatizarlo (cTrader Cloud desde el iPad, una vez compilado el cBot en una Mac o PC) y la prueba gratuita de FTMO permite probar hacia adelante sin pagar. Sólo tendría sentido económico con una ventaja real de al menos ~0,1 R por operación, comprobada con datos nuevos.</div>
 
 <h2>7. Archivos</h2>
 <ul><li><code>prop/</code>: firms.mjs (reglas), rules.mjs (cuenta y guardián), m5sim.mjs (vela a vela), sim.mjs (ciclo completo), adaptive.mjs (estrategias adaptativas), run_real.mjs (validación con datos reales), run_scen.mjs (economía), test.mjs, report.mjs.</li>
@@ -95,9 +115,11 @@ ${goals}
 
 <h2>8. Cómo seguir desde el iPad</h2>
 <ol>
-<li>Respondeme en este chat si autorizás subir la rama <code>fondeo</code> a GitHub (sin tocar main ni el bot) y correr una vez la validación con los datos reales ya guardados (0 créditos, unos 60 minutos).</li>
-<li>Si aparece una candidata, el paso siguiente es una cuenta de prueba gratuita de FTMO en cTrader. Eso requiere que vos te registres e inicies sesión.</li>
-<li>Recién con resultados hacia adelante se evaluaría comprar una evaluación. No compres nada antes.</li>
+<li>No compres ninguna evaluación: hoy no hay evidencia que lo justifique.</li>
+<li>Los resultados completos están en GitHub, rama <code>fondeo-resultados</code> (archivo <code>fondeo_real.md</code>), y el código en la rama <code>fondeo</code>.</li>
+<li>Para repetir la validación con datos nuevos: GitHub → Actions → "Laboratorio de fondeo (simulación)" → Run workflow, eligiendo la rama <code>fondeo</code>.</li>
+<li>Si querés conocer la plataforma igual, podés crear una prueba gratuita de FTMO desde la app FTMO del iPad y entrar con la app FTMO Platform cTrader. No hace falta ningún bot para eso.</li>
+<li>Si algún día una estrategia queda respaldada, el cBot se compila una vez en una Mac o PC y después se maneja todo desde el iPad.</li>
 </ol>
 
 <h2>9. Decisiones, limitaciones y pendientes</h2>
@@ -107,9 +129,10 @@ ${goals}
 <li><b>Limitación</b>: no quedan datos independientes; la reserva ya fue mirada. La prueba independiente es hacia adelante.</li>
 <li><b>Limitación</b>: operaciones simuladas independientes entre sí; en mercados reales las pérdidas se agrupan (más riesgo de eliminación).</li>
 <li><b>Limitación</b>: reglas de The5ers y FundedNext tomadas de reseñas; FTMO, de la página oficial. Verificar antes de comprar.</li>
-<li><b>Pendiente (tu autorización)</b>: subir la rama y correr la validación real.</li>
-<li><b>Pendiente (tu intervención)</b>: crear la prueba gratuita de FTMO si hay candidata; confirmar si cTrader Cloud corre en cuentas demo.</li>
-<li><b>Pendiente (desarrollo)</b>: cBot en C# con el guardián de cumplimiento, sólo si hay candidata.</li>
+<li><b>Hecho</b>: rama <code>fondeo</code> subida y validación real ejecutada (0 créditos; main y el bot activo sin cambios).</li>
+<li><b>Limitación</b>: en la reserva, cada evaluación tuvo entre 20 y 180 días; las estrategias lentas necesitan ~110–130 días para aprobar, aun así, la estrategia más elegida terminó perdiendo en promedio y sólo un tercio de las evaluaciones quedó en ganancia.</li>
+<li><b>Bloqueo técnico para automatizar desde el iPad</b>: compilar el cBot requiere cTrader en Windows o Mac (una vez).</li>
+<li><b>Pendiente</b>: repetir con más datos (sin créditos, sólo cuando se acumulen meses nuevos en el bot activo) o con autorización para comprar historia más larga de Twelve Data.</li>
 </ul>
 </main></body></html>`;
 fs.writeFileSync(`${dir}/informe_fondeo.html`, html);
