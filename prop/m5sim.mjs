@@ -67,6 +67,7 @@ export function rollingStarts(D, trades, cfg, size, guard, { from, to, stepDays 
     const ev = runAccount(D, trades, cfg, size, guard, { tStart: t });
     const fundedLost = ev.fundedAt !== null && ev.end.status !== 'activa';
     res.push({ start: new Date(t * 1000).toISOString().slice(0, 10), passed: ev.fundedAt !== null, days: ev.fundedAt ? (ev.fundedAt - t) / 86400 : null,
+      ret: (ev.end.balance - size) / size + ev.payouts / size, availDays: (D.ts[D.n - 1] - t) / 86400, minEq: ev.minEquity !== undefined ? ev.minEquity : null,
       firstPayoutDays: ev.firstPayoutT ? (ev.firstPayoutT - t) / 86400 : null, fundedLost, fundedDays: ev.fundedAt ? ((fundedLost ? ev.end.t : D.ts[D.n - 1]) - ev.fundedAt) / 86400 : null,
       end: ev.end.status === 'activa' ? (ev.fundedAt ? 'fondeada, sigue activa' : 'sin resolver') : ev.end.reason + (ev.end.stage >= cfg.phases.length ? ' (ya fondeada)' : ''), payouts: ev.payouts, trades: ev.trades });
   }

@@ -35,13 +35,15 @@ jobs:
           git show origin/datos:m5.json.enc > data/m5.json.enc
           python -m goldintel abrir data/m5.json.enc data/m5.json
       - name: Validación de fondeo con velas reales
+        env:
+          PROP_PERMS: "0"
         run: node prop/run_real.mjs data/m5.json out-prop && node prop/summary_real.mjs out-prop
       - name: Publicar sólo estadísticas agregadas
         run: |
           mkdir -p /tmp/f && cp out-prop/fondeo_real.json out-prop/fondeo_real.md out-prop/fondeo_resumen.txt prop/PROTOCOLO_FONDEO.md /tmp/f/ && cd /tmp/f
           git init -q -b fondeo-resultados && git config user.name "gold-intelligence-bot" && git config user.email "gold-intelligence-bot@users.noreply.github.com"
           git add . && git commit -q -m "fondeo $(date -u +%FT%TZ)"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" fondeo-resultados
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:fondeo-reserva
       - name: Avisar por Telegram
         if: ${{ env.TELEGRAM_BOT_TOKEN != '' }}
         run: |

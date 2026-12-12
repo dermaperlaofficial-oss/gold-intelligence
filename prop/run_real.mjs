@@ -8,7 +8,7 @@ import { FIRMS } from './firms.mjs';
 import { rollingStarts } from './m5sim.mjs';
 import { rng } from './sim.mjs';
 
-const PROGRAMS = ['FTMO-2S', 'FTMO-1S', '5ERS-HS', 'FN-2S'], RISKS = [0.25, 0.5, 1.0], SIZE = 100000;
+const PROGRAMS = process.env.PROP_PROGRAMS ? process.env.PROP_PROGRAMS.split(',') : ['FTMO-2S', 'FTMO-1S', '5ERS-HS', 'FN-2S'], RISKS = [0.25, 0.5, 1.0], SIZE = 100000;
 
 /** Economía de evaluaciones reales iniciadas en distintas fechas (dentro del horizonte de los datos). */
 function startsEconomics(starts, fee, refund) {
@@ -27,7 +27,7 @@ export function runReal(D, { holdoutStart, topN = 20, perms = 300, stepDays = 7,
   for (const v of V) { v.trades = execute(D, adaptiveSignals(F, v, cache), { delay: 1 }); const dev = v.trades.filter(t => t.ts < tH); v.dev = summary(dev, t0, tH); }
   // preselección SÓLO con el desarrollo: cota inferior de la expectativa (≥ 30 operaciones)
   const pre = V.filter(v => v.dev.n >= 30).sort((a, b) => b.dev.lcb_r - a.dev.lcb_r).slice(0, topN);
-  const r = rng(2026), out = [];
+  const r = rng(2026), out = []; perms = process.env.PROP_PERMS !== undefined ? +process.env.PROP_PERMS : perms;
   for (const pid of PROGRAMS) {
     const cfg = FIRMS.find(f => f.id === pid);
     for (const riskPct of RISKS) {
@@ -69,5 +69,5 @@ export function runReal(D, { holdoutStart, topN = 20, perms = 300, stepDays = 7,
 if (import.meta.url === `file://${process.argv[1]}`) {
   const [, , dataPath, outDir = 'out-prop'] = process.argv;
   const D = loadM5(dataPath), R = runReal(D, { holdoutStart: Date.parse('2026-06-12T00:00:00Z') / 1000, log: m => console.log(m) });
-  fs.mkdirSync(outDir, { recursive: true }); fs.writeFileSync(`${outDir}/fondeo_real.json`, JSON.stringify(R));
+  fs.mkdirSync(outDir, { recursive: true }); fs.writeFileSync(`${outDir}/fondeo_real${process.env.PROP_PROGRAMS ? '_' + process.env.PROP_PROGRAMS : ''}.json`, JSON.stringify(R));
 }
